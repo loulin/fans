@@ -1,0 +1,37 @@
+{
+  "extends": "./tools/tsconfig/base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@fan-creator/types": ["./packages/types/src"],
+      "@fan-creator/ui": ["./packages/ui/src"],
+      "@fan-creator/api-client": ["./packages/api-client/src"],
+      "@fan-creator/utils": ["./packages/utils/src"]
+    }
+  },
+  "include": [],
+  "exclude": ["node_modules", "dist", ".next", "build"],
+  "references": [
+    {
+      "path": "./apps/web"
+    },
+    {
+      "path": "./apps/admin"
+    },
+    {
+      "path": "./services/backend"
+    },
+    {
+      "path": "./packages/types"
+    },
+    {
+      "path": "./packages/ui"
+    },
+    {
+      "path": "./packages/api-client"
+    },
+    {
+      "path": "./packages/utils"
+    }
+  ]
+}

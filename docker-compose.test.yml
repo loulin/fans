@@ -1,0 +1,85 @@
+version: '3.8'
+
+services:
+  # PostgreSQL 测试数据库
+  postgres-test:
+    image: postgres:15-alpine
+    container_name: fancreator-postgres-test
+    environment:
+      POSTGRES_DB: fancreator_test
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: test123
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=C --lc-ctype=C"
+    ports:
+      - "5433:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U test -d fancreator_test"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+
+  # Redis 测试缓存
+  redis-test:
+    image: redis:7-alpine
+    container_name: fancreator-redis-test
+    ports:
+      - "6380:6379"
+    tmpfs:
+      - /data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+
+  # 后端测试服务
+  backend-test:
+    build:
+      context: .
+      dockerfile: ./services/backend/Dockerfile.test
+    container_name: fancreator-backend-test
+    environment:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://test:test123@postgres-test:5432/fancreator_test
+      REDIS_URL: redis://redis-test:6379
+      CASDOOR_ENDPOINT: http://localhost:8000
+      CASDOOR_CLIENT_ID: test-client
+      CASDOOR_CLIENT_SECRET: test-secret
+    volumes:
+      - ./services/backend:/app
+      - ./packages:/packages
+      - ./tools:/tools
+      - /app/node_modules
+      - /app/dist
+    depends_on:
+      postgres-test:
+        condition: service_healthy
+      redis-test:
+        condition: service_healthy
+    command: pnpm run test
+
+  # Web 应用测试
+  web-test:
+    build:
+      context: .
+      dockerfile: ./apps/web/Dockerfile.test
+    container_name: fancreator-web-test
+    environment:
+      NODE_ENV: test
+      NEXT_PUBLIC_API_URL: http://backend-test:3000/api/v1
+      NEXT_PUBLIC_CASDOOR_ENDPOINT: http://localhost:8000
+    volumes:
+      - ./apps/web:/app
+      - ./packages:/packages
+      - ./tools:/tools
+      - /app/node_modules
+      - /app/.next
+    depends_on:
+      - backend-test
+    command: pnpm run test
+
+networks:
+  default:
+    name: fancreator-test-network
