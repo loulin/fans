@@ -1,6 +1,7 @@
 # 创作者入驻申请页面 - 移动端
 
 ## 页面布局
+
 ```
 [< 返回]    创作者申请    [进度 1/4]
 
@@ -22,14 +23,15 @@
 ```
 
 ## 交互逻辑
+
 ```javascript
 const applicationState = {
   currentStep: 1,
   formData: {
     basicInfo: { name: '', phone: '' },
     portfolio: [],
-    agreements: false
-  }
+    agreements: false,
+  },
 };
 
 function nextStep() {

@@ -1,6 +1,7 @@
 # 粉丝主页 - 移动端
 
 ## 页面布局
+
 ```
 👤 Hi, 小粉丝    🔍 🔔
 🌟 发现你喜欢的创作者
@@ -36,11 +37,12 @@
 ```
 
 ## 交互逻辑
+
 ```javascript
 const fanState = {
   following: [],
   projects: [],
-  orders: []
+  orders: [],
 };
 
 function followCreator(id) {

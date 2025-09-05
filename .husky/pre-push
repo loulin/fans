@@ -1,0 +1,8 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+# 运行类型检查
+pnpm type-check
+
+# 运行测试
+pnpm test

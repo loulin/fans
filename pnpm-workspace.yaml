@@ -5,8 +5,5 @@ packages:
   # 共享包
   - "packages/*"
   
-  # 后端服务
-  - "services/*"
-  
-  # 开发工具和配置
-  - "tools/*"
+  # 开发工具
+  - "tooling/*"

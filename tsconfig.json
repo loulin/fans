@@ -1,37 +1,22 @@
 {
-  "extends": "./tools/tsconfig/base.json",
+  "extends": "./packages/typescript-config/base.json",
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@fan-creator/types": ["./packages/types/src"],
-      "@fan-creator/ui": ["./packages/ui/src"],
-      "@fan-creator/api-client": ["./packages/api-client/src"],
-      "@fan-creator/utils": ["./packages/utils/src"]
-    }
+      "@fans/*": ["./packages/*/src"],
+      "@fans/shared-types": ["./packages/shared-types/src"],
+      "@fans/ui": ["./packages/ui/src"],
+      "@fans/utils": ["./packages/utils/src"]
+    },
+    "composite": true
   },
   "include": [],
-  "exclude": ["node_modules", "dist", ".next", "build"],
+  "exclude": ["node_modules", "dist", ".next", "build", "**/node_modules", "**/dist"],
   "references": [
-    {
-      "path": "./apps/web"
-    },
-    {
-      "path": "./apps/admin"
-    },
-    {
-      "path": "./services/backend"
-    },
-    {
-      "path": "./packages/types"
-    },
-    {
-      "path": "./packages/ui"
-    },
-    {
-      "path": "./packages/api-client"
-    },
-    {
-      "path": "./packages/utils"
-    }
+    { "path": "./packages/typescript-config" },
+    { "path": "./packages/eslint-config" },
+    { "path": "./packages/shared-types" },
+    { "path": "./apps/web" },
+    { "path": "./apps/api" }
   ]
 }

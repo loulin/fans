@@ -1,0 +1,20 @@
+{
+  "name": "@fans/shared-types",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shared TypeScript types for Fans Platform",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf dist",
+    "dev": "tsc --watch",
+    "type-check": "tsc --noEmit"
+  },
+  "files": [
+    "dist/**/*"
+  ],
+  "devDependencies": {
+    "typescript": "^5.5.4"
+  }
+}

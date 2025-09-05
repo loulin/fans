@@ -1,6 +1,7 @@
 # 商品预售创建页面 - 移动端
 
 ## 页面布局
+
 ```
 [< 返回]    创建商品预售    [草稿]
 
@@ -35,12 +36,13 @@
 ```
 
 ## 交互逻辑
+
 ```javascript
 const productState = {
   selectedType: null,
   design: null,
   price: 0,
-  target: 0
+  target: 0,
 };
 
 function selectProduct(type) {
@@ -49,7 +51,7 @@ function selectProduct(type) {
 }
 
 function uploadDesign(file) {
-  uploadFile(file).then(url => {
+  uploadFile(file).then((url) => {
     productState.design = url;
     generatePreview();
   });

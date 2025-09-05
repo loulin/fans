@@ -145,3 +145,4 @@ pubspec.lock
 .claude/
 .cursor/
 .gemini/
+.github/

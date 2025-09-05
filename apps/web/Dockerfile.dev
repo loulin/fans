@@ -1,0 +1,27 @@
+FROM node:18-alpine
+
+# 设置工作目录
+WORKDIR /app
+
+# 安装 pnpm
+RUN corepack enable && corepack prepare pnpm@8.9.0 --activate
+
+# 复制 package 文件
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/web/package.json ./apps/web/
+COPY packages/*/package.json ./packages/*/
+
+# 安装依赖
+RUN pnpm install --frozen-lockfile
+
+# 复制源代码
+COPY . .
+
+# 切换到 Web 目录
+WORKDIR /app/apps/web
+
+# 暴露端口
+EXPOSE 3000
+
+# 开发模式启动
+CMD ["pnpm", "dev"]

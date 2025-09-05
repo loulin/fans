@@ -32,6 +32,7 @@ CREATE TABLE users (
 ```
 
 **字段说明：**
+
 - `profile`：存储用户详细资料（姓名、头像、简介、标签、社交链接等）
 - `tier`：创作者等级（newcomer、growing、elite、star）
 - `verified`：是否已实名验证
@@ -60,6 +61,7 @@ CREATE TABLE projects (
 ```
 
 **字段说明：**
+
 - `type`：项目类型，商品预售或线下活动
 - `pricing`：定价结构，支持多层级定价（基础价格、VIP价格等）
 - `status`：项目状态流转
@@ -85,6 +87,7 @@ CREATE TABLE orders (
 ```
 
 **字段说明：**
+
 - `payment_id`：对应第三方支付平台的订单号
 - `shipping_address`：收货地址信息（JSON格式）
 
@@ -107,6 +110,7 @@ CREATE TABLE suppliers (
 ```
 
 **字段说明：**
+
 - `type`：供应商类型（设计、生产、物流、场地）
 - `contact_info`：联系方式（JSON格式）
 - `capabilities`：供应商能力描述（服务范围、产能等）
@@ -152,13 +156,13 @@ erDiagram
     users ||--o{ orders : "购买"
     users ||--o{ reviews : "评价"
     users ||--o{ notifications : "接收"
-    
+
     projects ||--o{ orders : "产生"
     projects ||--o{ reviews : "获得"
-    
+
     suppliers ||--o{ reviews : "获得"
     suppliers ||--o{ projects : "服务"
-    
+
     orders }|--|| projects : "关联"
 ```
 
@@ -202,15 +206,15 @@ CREATE INDEX idx_notifications_created_at ON notifications(created_at);
 
 ```sql
 -- 项目金额约束
-ALTER TABLE projects ADD CONSTRAINT check_amounts 
+ALTER TABLE projects ADD CONSTRAINT check_amounts
 CHECK (target_amount > 0 AND current_amount >= 0 AND current_amount <= target_amount);
 
 -- 订单金额约束
-ALTER TABLE orders ADD CONSTRAINT check_order_amount 
+ALTER TABLE orders ADD CONSTRAINT check_order_amount
 CHECK (amount > 0 AND quantity > 0);
 
 -- 评分约束
-ALTER TABLE reviews ADD CONSTRAINT check_rating 
+ALTER TABLE reviews ADD CONSTRAINT check_rating
 CHECK (rating >= 1 AND rating <= 5);
 ```
 
@@ -264,11 +268,13 @@ npx mikro-orm migration:down
 ### Redis缓存设计
 
 **热点数据缓存：**
+
 - 用户基础信息：`user:{id}`，TTL 30分钟
 - 项目详情：`project:{id}`，TTL 10分钟
 - 项目列表：`projects:list:{type}:{page}`，TTL 5分钟
 
 **会话管理：**
+
 - 用户会话：`session:{token}`，TTL 24小时
 - 登录失败计数：`login_fail:{ip}`，TTL 1小时
 

@@ -51,17 +51,20 @@ fan-creator-platform/
 ### 安装和设置
 
 1. **克隆项目**
+
    ```bash
    git clone <repository-url>
    cd fan-creator-platform
    ```
 
 2. **运行设置脚本**
+
    ```bash
    ./scripts/setup.sh
    ```
 
 3. **配置环境变量**
+
    ```bash
    cp .env.example .env
    # 编辑 .env 文件，填入正确的配置信息
