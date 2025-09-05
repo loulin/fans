@@ -141,3 +141,7 @@ pubspec.lock
 .trash/
 .kiro/
 .codebuddy/
+.bmad-core/
+.claude/
+.cursor/
+.gemini/
