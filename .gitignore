@@ -137,3 +137,7 @@ pubspec.lock
 # Backup files
 *.bak
 *.backup
+
+.trash/
+.kiro/
+.codebuddy/
