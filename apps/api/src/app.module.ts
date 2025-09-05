@@ -12,6 +12,9 @@ import databaseConfig from './config/database.config';
 import jwtConfig from './config/jwt.config';
 import appConfig from './config/app.config';
 
+// Database
+import { DatabaseModule } from './database/database.module';
+
 // Modules
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
@@ -29,32 +32,7 @@ import { PaymentsModule } from './modules/payments/payments.module';
     }),
 
     // 数据库模块
-    TypeOrmModule.forRootAsync({
-      imports: [ConfigModule],
-      useFactory: (configService: ConfigService) => ({
-        type: 'postgres',
-        host: configService.get('DATABASE_HOST', 'localhost'),
-        port: configService.get('DATABASE_PORT', 5432),
-        username: configService.get('DATABASE_USERNAME', 'postgres'),
-        password: configService.get('DATABASE_PASSWORD', 'password'),
-        database: configService.get('DATABASE_NAME', 'fans_platform'),
-        entities: [__dirname + '/**/*.entity{.ts,.js}'],
-        migrations: [__dirname + '/database/migrations/*{.ts,.js}'],
-        synchronize: configService.get('NODE_ENV') === 'development',
-        logging: configService.get('NODE_ENV') === 'development',
-        retryAttempts: 3,
-        retryDelay: 3000,
-        autoLoadEntities: true,
-        keepConnectionAlive: true,
-        ssl:
-          configService.get('NODE_ENV') === 'production'
-            ? {
-                rejectUnauthorized: false,
-              }
-            : false,
-      }),
-      inject: [ConfigService],
-    }),
+    DatabaseModule,
 
     // 限流模块
     ThrottlerModule.forRoot([

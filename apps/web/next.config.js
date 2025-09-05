@@ -25,7 +25,7 @@ const nextConfig = {
     return [
       {
         source: '/api/:path*',
-        destination: `${process.env.API_BASE_URL || 'http://localhost:3001'}/api/:path*`,
+        destination: `${process.env.API_BASE_URL || 'http://localhost:4001'}/api/:path*`,
       },
     ];
   },

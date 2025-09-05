@@ -39,7 +39,7 @@ services:
       dockerfile: ./apps/api/Dockerfile.dev
     restart: unless-stopped
     ports:
-      - '3002:3001'
+      - '${API_PORT:-4001}:3001'
     environment:
       - NODE_ENV=development
       - PORT=3001
@@ -51,7 +51,7 @@ services:
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - JWT_SECRET=dev-jwt-secret-change-in-production
-      - FRONTEND_URL=http://localhost:3000
+      - FRONTEND_URL=http://localhost:${WEB_PORT:-4000}
     volumes:
       - ./apps/api:/app/apps/api
       - api_uploads:/app/uploads
@@ -76,7 +76,7 @@ services:
       - '${WEB_PORT:-4000}:3000'
     environment:
       - NODE_ENV=development
-      - NEXT_PUBLIC_API_BASE_URL=http://localhost:3002
+      - NEXT_PUBLIC_API_BASE_URL=http://localhost:${API_PORT:-4001}
       - API_BASE_URL=http://api:3001
     volumes:
       - ./apps/web:/app/apps/web

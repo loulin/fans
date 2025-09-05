@@ -11,6 +11,7 @@
 - **[技术栈选择](./tech-stack.md)** - 详细的技术选型说明和演进路径
 - **[项目源码树](./source-tree.md)** - Monorepo 结构和文件组织规范
 - **[编码规范](./coding-standards.md)** - TypeScript、React、NestJS 编码标准
+- **[部署架构](./deploy.md)** - 详细的部署方案、监控运维和成本分析
 
 ## 架构设计原则
 
@@ -35,6 +36,7 @@ graph TB
 
     subgraph "数据存储 (MVP)"
         G[PostgreSQL<br/>主数据库]
+        H[Redis缓存<br/>会话&热点数据]
         I[文件存储<br/>本地存储]
     end
 
@@ -46,7 +48,6 @@ graph TB
     subgraph "后期扩展"
         C[管理后台]
         F[定时任务系统]
-        H[Redis缓存]
         L[物流API]
         M[供应商API]
     end
@@ -55,13 +56,13 @@ graph TB
     B --> D
     D --> E
     E --> G
+    E --> H
     E --> I
     E --> J
     E -.-> K
 
     style C fill:#f9f,stroke:#333,stroke-dasharray: 5 5
     style F fill:#f9f,stroke:#333,stroke-dasharray: 5 5
-    style H fill:#f9f,stroke:#333,stroke-dasharray: 5 5
     style L fill:#f9f,stroke:#333,stroke-dasharray: 5 5
     style M fill:#f9f,stroke:#333,stroke-dasharray: 5 5
 ```
@@ -144,37 +145,9 @@ graph TB
 - 高级运营工具
 - 移动端App
 
-## 部署架构
+## 部署说明
 
-### MVP部署方案（单服务器）
-
-```
-MVP单服务器部署：
-├── Docker Compose（统一环境）
-├── Nginx反向代理
-├── SSL证书（Let's Encrypt）
-├── 本地文件存储
-└── 每日数据库备份
-```
-
-**MVP部署特点：**
-
-- 极简单服务器部署，成本控制在每月500元内
-- Docker Compose一键部署，减少运维复杂度
-- 手工运维为主，自动化程度适中
-- 预留扩展接口，便于后续升级
-
-### V1.1+ 扩展架构
-
-```
-扩展部署架构：
-├── 负载均衡器（Nginx/阿里云SLB）
-├── 多个应用实例
-├── 数据库主从复制
-├── Redis集群
-├── 云文件存储（OSS）
-└── 专业监控系统
-```
+详细的部署架构、运维方案和成本分析请参见：**[部署架构文档](./deploy.md)**
 
 ## 业务安全策略
 

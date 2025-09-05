@@ -22,6 +22,7 @@
 | **Node.js**    | 18+  | JavaScript生态，开发效率高          | ✅ 核心 |
 | **TypeScript** | 5.0+ | 前后端统一语言栈，类型安全          | ✅ 核心 |
 | **PostgreSQL** | 16+  | 成熟关系数据库，JSON支持好，ACID    | ✅ 核心 |
+| **Redis**      | 7.0+ | 会话存储，热点数据缓存              | ✅ 核心 |
 | **MikroORM**   | 5.x+ | TypeScript原生ORM，性能优秀         | ✅ 核心 |
 
 ### 开发工具
@@ -55,7 +56,6 @@
 
 | 技术              | 原因           | 替代方案            | 后期引入时机      |
 | ----------------- | -------------- | ------------------- | ----------------- |
-| **Redis**         | 增加部署复杂度 | 内存缓存+定期清理   | V1.1 高并发需求   |
 | **Kubernetes**    | 运维复杂度过高 | Docker Compose      | V2.0 大规模部署   |
 | **GraphQL**       | 学习成本高     | RESTful API         | V1.1 复杂查询需求 |
 | **微服务**        | 过度设计       | Monolithic + 模块化 | V2.0 团队扩大     |
@@ -178,6 +178,39 @@ const users = await orm.em.find(User, {
 - **自动迁移** - 数据库结构版本控制
 - **查询构建器** - SQL生成，性能可控
 
+#### Redis 优势
+
+```typescript
+// 会话存储
+@Injectable()
+export class SessionService {
+  constructor(private redisClient: Redis) {}
+
+  async setSession(sessionId: string, userData: any, ttl: number = 86400) {
+    await this.redisClient.setex(`session:${sessionId}`, ttl, JSON.stringify(userData));
+  }
+
+  async getSession(sessionId: string) {
+    const data = await this.redisClient.get(`session:${sessionId}`);
+    return data ? JSON.parse(data) : null;
+  }
+}
+```
+
+**关键特性:**
+
+- **高性能缓存** - 内存存储，毫秒级响应
+- **持久化支持** - RDB + AOF 双重保障
+- **数据结构丰富** - String, Hash, List, Set, ZSet
+- **TTL管理** - 自动过期清理，节省内存
+
+**MVP使用场景:**
+
+- **用户会话** - JWT refresh token存储
+- **热点数据** - 频繁访问的用户资料缓存
+- **接口限流** - 防刷接口的计数器
+- **临时数据** - 验证码、重置密码token
+
 ### 开发工具选择
 
 #### pnpm + Turborepo 优势
@@ -292,15 +325,16 @@ export class HealthService {
 
 - ✅ Next.js + NestJS 核心功能
 - ✅ PostgreSQL 数据存储
+- ✅ Redis 缓存层（会话&热点数据）
 - ✅ Docker 本地开发
 - ✅ 基础监控
 
 ### V1.1 (增值服务) - 6个月
 
-- 🔄 Redis 缓存层
 - 🔄 消息队列 (Bull)
 - 🔄 云文件存储 (OSS)
 - 🔄 专业监控 (Sentry)
+- 🔄 Redis集群部署
 
 ### V2.0 (平台化) - 12个月
 
