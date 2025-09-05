@@ -1,27 +1,31 @@
-FROM node:18-alpine
+FROM node:20-alpine
 
 # 设置工作目录
 WORKDIR /app
 
-# 安装 pnpm
-RUN corepack enable && corepack prepare pnpm@8.9.0 --activate
+# 安装依赖工具与 pnpm（curl 用于健康检查）
+RUN apk add --no-cache curl && corepack enable && corepack prepare pnpm@8.9.0 --activate
 
-# 复制 package 文件
+# 跳过 Husky 钩子（容器内不需要）
+ENV HUSKY=0
+
+# 复制 package 文件（仅清单，加速缓存）
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY apps/api/package.json ./apps/api/
 COPY packages/*/package.json ./packages/*/
+COPY apps/api/package.json ./apps/api/
 
-# 安装依赖
-RUN pnpm install --frozen-lockfile
+# 安装依赖（使用工作区，避免尝试写入宿主挂载的 node_modules）
+RUN pnpm install --no-frozen-lockfile
+
+# 移除全局 CLI 安装，使用工作区内的本地 CLI 可执行文件
 
 # 复制源代码
 COPY . .
 
-# 切换到 API 目录
-WORKDIR /app/apps/api
+# 不创建符号链接，保持 pnpm 的工作区结构
 
 # 暴露端口
 EXPOSE 3001
 
-# 开发模式启动
-CMD ["pnpm", "start:dev"]
+# 开发模式启动 - 使用工作区脚本
+CMD ["sh", "-c", "cd apps/api && pnpm run start:dev"]

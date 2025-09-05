@@ -16,9 +16,11 @@
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md}\"",
     "prepare": "husky",
     "commit": "git-cz",
-    "docker:dev": "docker-compose -f docker-compose.dev.yml up -d",
-    "docker:prod": "docker-compose -f docker-compose.prod.yml up -d",
-    "docker:test": "docker-compose -f docker-compose.test.yml up -d"
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f",
+    "docker:build": "docker-compose build",
+    "docker:clean": "docker-compose down -v --remove-orphans"
   },
   "devDependencies": {
     "@commitlint/cli": "^19.8.1",

@@ -14,10 +14,10 @@
 └─────────────────────┘
 
 ⚡ 快速操作
-┌────┬────┬────┬────┐
-│🛍️  │🎪  │📊  │💰 │
-│新商品│活动│数据│收益│
-└────┴────┴────┴────┘
+┌────┬────┬────┐
+│🛍️  │📊  │💰 │
+│新商品│数据│收益│
+└────┴────┴────┘
 
 📋 我的项目
 ┌─────────────────────┐
@@ -25,25 +25,4 @@
 │ ████████░░ 78%      │
 │ [查看详情] [推广]     │
 └─────────────────────┘
-```
-
-## 交互逻辑
-
-```javascript
-const dashboardState = {
-  overview: { revenue: 0, projects: 0 },
-  projects: [],
-  notifications: [],
-};
-
-function quickAction(type) {
-  switch (type) {
-    case 'new_product':
-      navigate('/creator/products/new');
-      break;
-    case 'analytics':
-      navigate('/creator/analytics');
-      break;
-  }
-}
 ```

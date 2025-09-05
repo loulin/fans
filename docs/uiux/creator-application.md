@@ -21,22 +21,3 @@
 
 [下一步]
 ```
-
-## 交互逻辑
-
-```javascript
-const applicationState = {
-  currentStep: 1,
-  formData: {
-    basicInfo: { name: '', phone: '' },
-    portfolio: [],
-    agreements: false,
-  },
-};
-
-function nextStep() {
-  if (validateCurrentStep()) {
-    setCurrentStep(currentStep + 1);
-  }
-}
-```

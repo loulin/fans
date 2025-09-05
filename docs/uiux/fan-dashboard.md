@@ -35,24 +35,3 @@
 │首页 发现 关注 订单 我的│
 └─────────────────────┘
 ```
-
-## 交互逻辑
-
-```javascript
-const fanState = {
-  following: [],
-  projects: [],
-  orders: [],
-};
-
-function followCreator(id) {
-  followAPI(id).then(() => {
-    updateFollowStatus(id);
-    showToast('关注成功！');
-  });
-}
-
-function supportProject(id) {
-  navigate(`/projects/${id}/support`);
-}
-```

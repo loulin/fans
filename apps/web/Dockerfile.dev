@@ -1,10 +1,13 @@
-FROM node:18-alpine
+FROM node:20-alpine
 
 # 设置工作目录
 WORKDIR /app
 
-# 安装 pnpm
-RUN corepack enable && corepack prepare pnpm@8.9.0 --activate
+# 安装 pnpm 与 curl（用于健康检查）
+RUN apk add --no-cache curl && corepack enable && corepack prepare pnpm@8.9.0 --activate
+
+# 跳过 Husky 钩子（容器内不需要）
+ENV HUSKY=0
 
 # 复制 package 文件
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
@@ -12,7 +15,7 @@ COPY apps/web/package.json ./apps/web/
 COPY packages/*/package.json ./packages/*/
 
 # 安装依赖
-RUN pnpm install --frozen-lockfile
+RUN pnpm install --no-frozen-lockfile
 
 # 复制源代码
 COPY . .

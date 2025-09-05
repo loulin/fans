@@ -34,26 +34,3 @@
 
 [预览项目] [发布预售]
 ```
-
-## 交互逻辑
-
-```javascript
-const productState = {
-  selectedType: null,
-  design: null,
-  price: 0,
-  target: 0,
-};
-
-function selectProduct(type) {
-  productState.selectedType = type;
-  updatePricing(type.baseCost);
-}
-
-function uploadDesign(file) {
-  uploadFile(file).then((url) => {
-    productState.design = url;
-    generatePreview();
-  });
-}
-```
