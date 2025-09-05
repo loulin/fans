@@ -1,22 +1,18 @@
 import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { EntityManager } from '@mikro-orm/core';
 import * as bcrypt from 'bcrypt';
 import { User } from '../../modules/users/entities/user.entity';
 
 @Injectable()
 export class UserSeederService {
-  constructor(
-    @InjectRepository(User)
-    private userRepository: Repository<User>,
-  ) {}
+  constructor(private readonly em: EntityManager) {}
 
   async seed(): Promise<void> {
     console.log('Seeding users...');
 
     // Check if admin already exists
-    const existingAdmin = await this.userRepository.findOne({
-      where: { email: 'admin@fans-platform.com' },
+    const existingAdmin = await this.em.findOne(User, {
+      email: 'admin@fans-platform.com',
     });
 
     if (existingAdmin) {
@@ -26,7 +22,7 @@ export class UserSeederService {
 
     // Create admin user
     const adminPassword = await bcrypt.hash('Admin123!@#', 12);
-    const admin = this.userRepository.create({
+    const admin = this.em.create(User, {
       email: 'admin@fans-platform.com',
       password: adminPassword,
       role: 'admin',
@@ -39,12 +35,13 @@ export class UserSeederService {
       },
     });
 
-    await this.userRepository.save(admin);
+    this.em.persist(admin);
+    await this.em.flush();
     console.log('Admin user created: admin@fans-platform.com');
 
     // Create sample creator user
     const creatorPassword = await bcrypt.hash('Creator123!', 12);
-    const creator = this.userRepository.create({
+    const creator = this.em.create(User, {
       email: 'creator@example.com',
       password: creatorPassword,
       role: 'creator',
@@ -65,12 +62,13 @@ export class UserSeederService {
       },
     });
 
-    await this.userRepository.save(creator);
+    this.em.persist(creator);
+    await this.em.flush();
     console.log('Sample creator user created: creator@example.com');
 
     // Create sample fan user
     const fanPassword = await bcrypt.hash('Fan123!', 12);
-    const fan = this.userRepository.create({
+    const fan = this.em.create(User, {
       email: 'fan@example.com',
       password: fanPassword,
       role: 'fan',
@@ -87,7 +85,8 @@ export class UserSeederService {
       },
     });
 
-    await this.userRepository.save(fan);
+    this.em.persist(fan);
+    await this.em.flush();
     console.log('Sample fan user created: fan@example.com');
 
     console.log('User seeding completed!');
@@ -95,7 +94,7 @@ export class UserSeederService {
 
   async clear(): Promise<void> {
     console.log('Clearing users...');
-    await this.userRepository.clear();
+    await this.em.nativeDelete(User, {});
     console.log('Users cleared!');
   }
 }

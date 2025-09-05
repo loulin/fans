@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource } from 'typeorm';
+import { EntityManager } from '@mikro-orm/core';
 
 export interface DatabaseHealthCheck {
   status: 'healthy' | 'unhealthy';
@@ -11,31 +10,27 @@ export interface DatabaseHealthCheck {
 
 @Injectable()
 export class DatabaseHealthCheckService {
-  constructor(
-    @InjectDataSource()
-    private dataSource: DataSource,
-  ) {}
+  constructor(private readonly em: EntityManager) {}
 
   async checkHealth(): Promise<DatabaseHealthCheck> {
     const startTime = Date.now();
 
     try {
       // Test database connection with a simple query
-      const result = await this.dataSource.query('SELECT 1 as test');
+      const result = await this.em.getConnection().execute('SELECT 1 as test');
       const responseTime = Date.now() - startTime;
 
       if (!result || result.length === 0 || result[0].test !== 1) {
         throw new Error('Database query returned unexpected result');
       }
 
-      // Get connection pool information
-      const driver = this.dataSource.driver as any;
-      const connectionCount = driver.master?.activeConnectionsCount || 0;
+      // Get connection pool information - simplified for MikroORM
+      const poolSize = 0; // TODO: Get actual pool size from MikroORM
 
       return {
         status: 'healthy',
         responseTime,
-        connectionCount,
+        connectionCount: poolSize,
       };
     } catch (error) {
       const responseTime = Date.now() - startTime;
@@ -55,19 +50,22 @@ export class DatabaseHealthCheckService {
     port: number;
     driverType: string;
   }> {
+    const config = this.em.config;
+    const connection = this.em.getConnection();
+
     return {
-      isConnected: this.dataSource.isInitialized,
-      database: this.dataSource.options.database as string,
-      host: (this.dataSource.options as any).host,
-      port: (this.dataSource.options as any).port,
-      driverType: this.dataSource.options.type,
+      isConnected: await connection.isConnected(),
+      database: config.get('dbName'),
+      host: config.get('host'),
+      port: config.get('port'),
+      driverType: config.get('driver').name,
     };
   }
 
   async getSlowQueries(limit: number = 10): Promise<any[]> {
     try {
       // This requires PostgreSQL's pg_stat_statements extension
-      const queries = await this.dataSource.query(
+      const queries = await this.em.getConnection().execute(
         `
         SELECT
           query,
@@ -98,17 +96,17 @@ export class DatabaseHealthCheckService {
     indexCount: number;
   }> {
     try {
-      const [sizeResult] = await this.dataSource.query(`
+      const [sizeResult] = await this.em.getConnection().execute(`
         SELECT pg_size_pretty(pg_database_size(current_database())) as size
       `);
 
-      const [tableResult] = await this.dataSource.query(`
+      const [tableResult] = await this.em.getConnection().execute(`
         SELECT count(*) as count
         FROM information_schema.tables
         WHERE table_schema = 'public'
       `);
 
-      const [indexResult] = await this.dataSource.query(`
+      const [indexResult] = await this.em.getConnection().execute(`
         SELECT count(*) as count
         FROM pg_indexes
         WHERE schemaname = 'public'

@@ -1,12 +1,4 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  Index,
-  OneToMany,
-} from 'typeorm';
+import { Entity, PrimaryKey, Property, Enum, Index, OneToMany, Collection } from '@mikro-orm/core';
 import { Exclude } from 'class-transformer';
 
 export type UserRole = 'creator' | 'fan' | 'admin';
@@ -30,71 +22,60 @@ export interface UserProfile {
   };
 }
 
-@Entity('users')
-@Index(['email'], { unique: true })
-@Index(['role', 'status'])
-@Index(['createdAt'])
+@Entity({ tableName: 'users' })
+@Index({ name: 'idx_users_email', properties: ['email'] })
+@Index({ name: 'idx_users_role_status', properties: ['role', 'status'] })
+@Index({ name: 'idx_users_created_at', properties: ['createdAt'] })
+@Index({ name: 'idx_users_email_verification_token', properties: ['emailVerificationToken'] })
+@Index({ name: 'idx_users_reset_password_token', properties: ['resetPasswordToken'] })
 export class User {
-  @PrimaryGeneratedColumn()
+  @PrimaryKey()
   id: number;
 
-  @Column({ length: 255, unique: true })
-  @Index()
+  @Property({ unique: true, length: 255 })
   email: string;
 
-  @Column({ length: 255, nullable: true })
+  @Property({ nullable: true, length: 255 })
   phone?: string;
 
-  @Column({ length: 255 })
+  @Property({ length: 255 })
   @Exclude({ toPlainOnly: true })
   password: string;
 
-  @Column({
-    type: 'enum',
-    enum: ['creator', 'fan', 'admin'],
-    default: 'fan',
-  })
+  @Enum({ items: ['creator', 'fan', 'admin'], default: 'fan' })
   role: UserRole;
 
-  @Column({
-    type: 'enum',
-    enum: ['active', 'inactive', 'suspended'],
-    default: 'active',
-  })
+  @Enum({ items: ['active', 'inactive', 'suspended'], default: 'active' })
   status: UserStatus;
 
-  @Column({
-    type: 'enum',
-    enum: ['unverified', 'email_verified', 'fully_verified'],
-    default: 'unverified',
-  })
+  @Enum({ items: ['unverified', 'email_verified', 'fully_verified'], default: 'unverified' })
   verificationStatus: VerificationStatus;
 
-  @Column({ type: 'jsonb', nullable: true })
+  @Property({ type: 'jsonb', nullable: true })
   profile?: UserProfile;
 
-  @Column({ nullable: true })
+  @Property({ nullable: true })
   @Exclude({ toPlainOnly: true })
   emailVerificationToken?: string;
 
-  @Column({ type: 'timestamp', nullable: true })
+  @Property({ type: 'datetime', nullable: true })
   emailVerifiedAt?: Date;
 
-  @Column({ nullable: true })
+  @Property({ nullable: true })
   @Exclude({ toPlainOnly: true })
   resetPasswordToken?: string;
 
-  @Column({ type: 'timestamp', nullable: true })
+  @Property({ type: 'datetime', nullable: true })
   resetPasswordExpiresAt?: Date;
 
-  @Column({ type: 'timestamp', nullable: true })
+  @Property({ type: 'datetime', nullable: true })
   lastLoginAt?: Date;
 
-  @CreateDateColumn()
-  createdAt: Date;
+  @Property({ onCreate: () => new Date() })
+  createdAt: Date = new Date();
 
-  @UpdateDateColumn()
-  updatedAt: Date;
+  @Property({ onUpdate: () => new Date() })
+  updatedAt: Date = new Date();
 
   // Relations will be added when other entities are created
   // @OneToMany(() => Project, (project) => project.creator)
