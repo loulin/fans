@@ -27,4 +27,4 @@ WORKDIR /app/apps/web
 EXPOSE 3000
 
 # 开发模式启动
-CMD ["pnpm", "dev"]
+CMD ["sh", "-c", "pnpm install --no-frozen-lockfile && pnpm dev"]
