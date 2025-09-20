@@ -8,7 +8,7 @@ const parseJsonSafely = async (response: Response): Promise<unknown> => {
   }
 };
 
-const buildNetworkError = (message: string, details?: unknown): ApiError => ({
+const buildNetworkError = (message: string, details?: ApiError['details']): ApiError => ({
   code: 'NETWORK_ERROR',
   message,
   details,
@@ -34,7 +34,7 @@ export async function getCurrentUser(): Promise<{
       if (refreshResponse.status === 401) {
         return { user: null, error: { code: 'UNAUTHORIZED', message: '用户未登录或会话已过期' } };
       }
-      const errorData = await parseJsonSafely(refreshResponse);
+      const errorData = (await parseJsonSafely(refreshResponse)) as ApiError['details'];
       return {
         user: null,
         error: buildNetworkError('网络请求失败', errorData),
@@ -52,7 +52,7 @@ export async function getCurrentUser(): Promise<{
       if (userResponse.status === 401) {
         return { user: null, error: { code: 'UNAUTHORIZED', message: '用户未登录或会话已过期' } };
       }
-      const errorData = await parseJsonSafely(userResponse);
+      const errorData = (await parseJsonSafely(userResponse)) as ApiError['details'];
       return {
         user: null,
         error: buildNetworkError('无法获取用户信息', errorData),
@@ -108,7 +108,7 @@ export async function logoutUser(): Promise<{ success: boolean; error: ApiError 
     });
 
     if (!response.ok) {
-      const errorData = await parseJsonSafely(response);
+      const errorData = (await parseJsonSafely(response)) as ApiError['details'];
       return {
         success: false,
         error: {

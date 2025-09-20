@@ -84,6 +84,7 @@ storybook-static
 # Temporary folders
 tmp/
 temp/
+apps/web/test-results/
 
 # Editor directories and files
 .vscode/
@@ -149,3 +150,5 @@ pubspec.lock
 # BMAD (local only)
 .bmad-core/
 .bmad-*/
+
+references/

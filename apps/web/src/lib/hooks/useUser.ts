@@ -67,7 +67,9 @@ export function useUser(): UseUserResult {
   const refresh = useCallback((): Promise<void> => fetchUser(), [fetchUser]);
 
   useEffect(() => {
-    void fetchUser();
+    fetchUser().catch(() => {
+      // noop: fetchUser already updates error state
+    });
   }, [fetchUser]);
 
   return {

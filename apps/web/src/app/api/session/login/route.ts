@@ -27,7 +27,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       }
 
       // Set authentication cookies
-      setTokenCookies(accessToken, refreshToken);
+      await setTokenCookies(accessToken, refreshToken);
       return NextResponse.json({ ok: true });
     }
 

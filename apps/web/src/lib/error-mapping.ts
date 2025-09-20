@@ -212,18 +212,17 @@ export function extractValidationErrors(details?: ApiErrorDetails | null): Recor
 
   const fieldErrors: Record<string, string> = {};
 
-  for (const validationError of details.errors) {
+  details.errors.forEach((validationError) => {
     if (!validationError) {
-      continue;
+      return;
     }
 
-    const field = validationError.field;
-    const message = validationError.message;
+    const { field, message } = validationError;
 
     if (typeof field === 'string' && typeof message === 'string') {
       fieldErrors[field] = message;
     }
-  }
+  });
 
   return fieldErrors;
 }

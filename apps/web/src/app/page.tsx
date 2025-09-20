@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   description: '欢迎来到粉丝创作者平台，发现优质创作内容，支持您喜爱的创作者',
 };
 
-export default function HomePage(): JSX.Element {
+export default function HomePage() {
   return (
     <main className='min-h-screen bg-gradient-to-b from-gray-50 to-white'>
       <div className='container mx-auto px-4 py-16'>
@@ -16,8 +16,12 @@ export default function HomePage(): JSX.Element {
             连接创作者与粉丝的桥梁，支持创意项目，共创美好未来
           </p>
           <div className='flex flex-col sm:flex-row gap-4 justify-center'>
-            <button className='btn-primary btn-lg'>探索项目</button>
-            <button className='btn-secondary btn-lg'>成为创作者</button>
+            <button type='button' className='btn-primary btn-lg'>
+              探索项目
+            </button>
+            <button type='button' className='btn-secondary btn-lg'>
+              成为创作者
+            </button>
           </div>
         </section>
 

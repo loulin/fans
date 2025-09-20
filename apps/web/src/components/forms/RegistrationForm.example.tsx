@@ -4,11 +4,15 @@
  */
 
 'use client';
+
+import { zodResolver } from '@hookform/resolvers/zod';
+/* eslint-disable jsx-a11y/label-has-associated-control */
+
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { registerSchema, type RegisterFormData } from '../../lib/validation';
+
 import { extractApiError } from '../../lib/error-mapping';
+import { registerSchema, type RegisterFormData } from '../../lib/validation';
 
 export default function RegistrationFormExample() {
   const [loading, setLoading] = useState(false);
@@ -57,11 +61,9 @@ export default function RegistrationFormExample() {
         } else {
           setApiError(errorInfo.userMessage);
         }
-        return;
       }
 
       // Handle successful registration
-      console.log('Registration successful');
     } catch (err: any) {
       const errorInfo = await extractApiError(err);
       setApiError(errorInfo.userMessage);
@@ -78,13 +80,17 @@ export default function RegistrationFormExample() {
       <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'grid', gap: 16, marginTop: 24 }}>
         {/* Display Name Field */}
         <div>
-          <label style={{ display: 'block', marginBottom: 4, fontWeight: 500 }}>
+          <label
+            htmlFor='displayName'
+            id='displayName-label'
+            style={{ display: 'block', marginBottom: 4, fontWeight: 500 }}
+          >
             显示名称
           </label>
           <input
             {...register('displayName')}
-            type="text"
-            placeholder="请输入显示名称"
+            type='text'
+            placeholder='请输入显示名称'
             style={{
               width: '100%',
               padding: 12,
@@ -93,6 +99,8 @@ export default function RegistrationFormExample() {
               fontSize: 16,
               outline: 'none',
             }}
+            id='displayName'
+            aria-labelledby='displayName-label'
           />
           {errors.displayName && (
             <p style={{ color: '#ef4444', fontSize: 14, margin: '4px 0 0 0' }}>
@@ -103,13 +111,17 @@ export default function RegistrationFormExample() {
 
         {/* Email Field */}
         <div>
-          <label style={{ display: 'block', marginBottom: 4, fontWeight: 500 }}>
+          <label
+            htmlFor='email'
+            id='email-label'
+            style={{ display: 'block', marginBottom: 4, fontWeight: 500 }}
+          >
             邮箱
           </label>
           <input
             {...register('email')}
-            type="email"
-            placeholder="you@example.com"
+            type='email'
+            placeholder='you@example.com'
             style={{
               width: '100%',
               padding: 12,
@@ -118,6 +130,8 @@ export default function RegistrationFormExample() {
               fontSize: 16,
               outline: 'none',
             }}
+            id='email'
+            aria-labelledby='email-label'
           />
           {errors.email && (
             <p style={{ color: '#ef4444', fontSize: 14, margin: '4px 0 0 0' }}>
@@ -128,13 +142,17 @@ export default function RegistrationFormExample() {
 
         {/* Password Field */}
         <div>
-          <label style={{ display: 'block', marginBottom: 4, fontWeight: 500 }}>
+          <label
+            htmlFor='password'
+            id='password-label'
+            style={{ display: 'block', marginBottom: 4, fontWeight: 500 }}
+          >
             密码
           </label>
           <input
             {...register('password')}
-            type="password"
-            placeholder="请输入密码"
+            type='password'
+            placeholder='请输入密码'
             style={{
               width: '100%',
               padding: 12,
@@ -143,6 +161,8 @@ export default function RegistrationFormExample() {
               fontSize: 16,
               outline: 'none',
             }}
+            id='password'
+            aria-labelledby='password-label'
           />
           {errors.password && (
             <p style={{ color: '#ef4444', fontSize: 14, margin: '4px 0 0 0' }}>
@@ -153,13 +173,17 @@ export default function RegistrationFormExample() {
 
         {/* Confirm Password Field */}
         <div>
-          <label style={{ display: 'block', marginBottom: 4, fontWeight: 500 }}>
+          <label
+            htmlFor='confirmPassword'
+            id='confirmPassword-label'
+            style={{ display: 'block', marginBottom: 4, fontWeight: 500 }}
+          >
             确认密码
           </label>
           <input
             {...register('confirmPassword')}
-            type="password"
-            placeholder="请再次输入密码"
+            type='password'
+            placeholder='请再次输入密码'
             style={{
               width: '100%',
               padding: 12,
@@ -168,6 +192,8 @@ export default function RegistrationFormExample() {
               fontSize: 16,
               outline: 'none',
             }}
+            id='confirmPassword'
+            aria-labelledby='confirmPassword-label'
           />
           {errors.confirmPassword && (
             <p style={{ color: '#ef4444', fontSize: 14, margin: '4px 0 0 0' }}>
@@ -195,7 +221,7 @@ export default function RegistrationFormExample() {
         {/* Submit Button */}
         <button
           disabled={loading || !isValid}
-          type="submit"
+          type='submit'
           style={{
             padding: '12px 16px',
             backgroundColor: loading || !isValid ? '#9ca3af' : '#10b981',

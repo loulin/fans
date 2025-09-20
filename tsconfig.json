@@ -13,9 +13,8 @@
   "include": [],
   "exclude": ["node_modules", "dist", ".next", "build", "**/node_modules", "**/dist"],
   "references": [
-    { "path": "./packages/typescript-config" },
-    { "path": "./packages/eslint-config" },
     { "path": "./packages/shared-types" },
+    { "path": "./packages/api-client" },
     { "path": "./apps/web" },
     { "path": "./apps/api" }
   ]

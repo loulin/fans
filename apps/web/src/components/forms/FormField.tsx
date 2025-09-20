@@ -1,7 +1,8 @@
 import React from 'react';
-import { FieldError } from 'react-hook-form';
+import type { FieldError } from 'react-hook-form';
 
 interface FormFieldProps {
+  controlId: string;
   label: string;
   error?: FieldError;
   children: React.ReactNode;
@@ -11,10 +12,16 @@ interface FormFieldProps {
 /**
  * Reusable form field component with consistent styling and error handling
  */
-export default function FormField({ label, error, children, required = false }: FormFieldProps) {
+export default function FormField({
+  controlId,
+  label,
+  error,
+  children,
+  required = false,
+}: FormFieldProps) {
   return (
-    <div className="form-field">
-      <label style={{ display: 'block', marginBottom: 4, fontWeight: 500 }}>
+    <div className='form-field'>
+      <label htmlFor={controlId} style={{ display: 'block', marginBottom: 4, fontWeight: 500 }}>
         {label}
         {required && <span style={{ color: '#ef4444', marginLeft: 2 }}>*</span>}
       </label>
@@ -30,9 +37,7 @@ export default function FormField({ label, error, children, required = false }: 
       </div>
 
       {error && (
-        <p style={{ color: '#ef4444', fontSize: 14, margin: '4px 0 0 0' }}>
-          {error.message}
-        </p>
+        <p style={{ color: '#ef4444', fontSize: 14, margin: '4px 0 0 0' }}>{error.message}</p>
       )}
     </div>
   );
@@ -104,6 +109,7 @@ export function FormButton({
 
   return (
     <button
+      type='button'
       {...props}
       disabled={disabled || loading}
       style={{

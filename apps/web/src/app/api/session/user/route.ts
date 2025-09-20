@@ -1,11 +1,10 @@
-import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 
-import { COOKIE_AT } from '../../../../lib/auth/cookies';
-import { decodeJwtSub } from '../../../../lib/jwt';
+import { getAccessTokenFromCookie } from '@/lib/auth/cookies';
+import { decodeJwtSub } from '@/lib/jwt';
 
-export function GET(): NextResponse {
-  const at = cookies().get(COOKIE_AT)?.value;
+export async function GET(): Promise<NextResponse> {
+  const at = await getAccessTokenFromCookie();
 
   if (!at) {
     return NextResponse.json({ error: 'No access token' }, { status: 401 });

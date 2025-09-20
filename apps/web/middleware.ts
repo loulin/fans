@@ -5,7 +5,7 @@ const PUBLIC_PATHS = ['/login', '/health', '/api/session', '/api/proxy', '/_next
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + '/'));
+  const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
   if (isPublic) return NextResponse.next();
 
   const rt = req.cookies.get('rt')?.value;
@@ -35,4 +35,3 @@ export function middleware(req: NextRequest) {
 export const config = {
   matcher: ['/((?!api/health).*)'],
 };
-

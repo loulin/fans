@@ -1,13 +1,60 @@
-"use client";
+'use client';
 
-import { useState, forwardRef, InputHTMLAttributes } from 'react';
+import type { ChangeEvent, InputHTMLAttributes } from 'react';
+import { useState, forwardRef, useId } from 'react';
+
 import { cn } from '@/lib/utils';
+
+function EyeIcon() {
+  return (
+    <svg className='w-4 h-4' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+      <path
+        strokeLinecap='round'
+        strokeLinejoin='round'
+        strokeWidth={2}
+        d='M15 12a3 3 0 11-6 0 3 3 0 016 0z'
+      />
+      <path
+        strokeLinecap='round'
+        strokeLinejoin='round'
+        strokeWidth={2}
+        d='M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z'
+      />
+    </svg>
+  );
+}
+
+function EyeOffIcon() {
+  return (
+    <svg className='w-4 h-4' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+      <path
+        strokeLinecap='round'
+        strokeLinejoin='round'
+        strokeWidth={2}
+        d='M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21'
+      />
+    </svg>
+  );
+}
+
+function ErrorIcon() {
+  return (
+    <svg className='w-3 h-3' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+      <path
+        strokeLinecap='round'
+        strokeLinejoin='round'
+        strokeWidth={2}
+        d='M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z'
+      />
+    </svg>
+  );
+}
 
 interface PasswordInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
   error?: string | undefined;
   label?: string;
   showStrengthIndicator?: boolean;
-  onPasswordChange?: (password: string, strength: PasswordStrength) => void;
+  onPasswordChange?: (_password: string, _strength: PasswordStrength) => void;
 }
 
 interface PasswordStrength {
@@ -17,17 +64,22 @@ interface PasswordStrength {
 }
 
 const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
-  ({
-    className,
-    error,
-    label,
-    showStrengthIndicator = false,
-    onPasswordChange,
-    onChange,
-    ...props
-  }, ref) => {
+  (
+    {
+      className,
+      error,
+      label,
+      showStrengthIndicator = false,
+      onPasswordChange,
+      onChange,
+      ...props
+    },
+    ref,
+  ) => {
     const [showPassword, setShowPassword] = useState(false);
     const [strength, setStrength] = useState<PasswordStrength | null>(null);
+    const generatedId = useId();
+    const inputId = props.id ?? generatedId;
 
     const togglePasswordVisibility = () => {
       setShowPassword(!showPassword);
@@ -81,7 +133,7 @@ const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
       return { score, level, feedback };
     };
 
-    const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handlePasswordChange = (e: ChangeEvent<HTMLInputElement>) => {
       const password = e.target.value;
 
       if (showStrengthIndicator && password) {
@@ -110,14 +162,14 @@ const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
     };
 
     return (
-      <div className="space-y-2">
+      <div className='space-y-2'>
         {label && (
-          <label className="block text-sm font-medium text-secondary-700">
+          <label className='block text-sm font-medium text-secondary-700' htmlFor={inputId}>
             {label}
           </label>
         )}
 
-        <div className="relative">
+        <div className='relative'>
           <input
             type={showPassword ? 'text' : 'password'}
             className={cn(
@@ -129,22 +181,23 @@ const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
                 'border-error-300 focus:ring-error-500': error,
                 'border-secondary-300 hover:border-secondary-400': !error,
               },
-              className
+              className,
             )}
+            id={inputId}
             ref={ref}
             onChange={handlePasswordChange}
-            aria-describedby={error ? `${props.id}-error` : undefined}
+            aria-describedby={error ? `${inputId}-error` : undefined}
             aria-invalid={!!error}
             {...props}
           />
 
           <button
-            type="button"
+            type='button'
             className={cn(
               'absolute inset-y-0 right-0 flex items-center pr-3',
               'text-secondary-400 hover:text-secondary-600',
               'focus:outline-none focus:text-secondary-600',
-              'transition-colors duration-200'
+              'transition-colors duration-200',
             )}
             onClick={togglePasswordVisibility}
             aria-label={showPassword ? '隐藏密码' : '显示密码'}
@@ -157,11 +210,11 @@ const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
         {/* 错误信息 */}
         {error && (
           <p
-            id={`${props.id}-error`}
-            className="text-sm text-error-600 flex items-start gap-1 animate-slide-in"
-            role="alert"
+            id={`${inputId}-error`}
+            className='text-sm text-error-600 flex items-start gap-1 animate-slide-in'
+            role='alert'
           >
-            <span className="flex-shrink-0 mt-0.5">
+            <span className='flex-shrink-0 mt-0.5'>
               <ErrorIcon />
             </span>
             {error}
@@ -170,36 +223,35 @@ const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
 
         {/* 密码强度指示器 */}
         {showStrengthIndicator && strength && (
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-secondary-600">密码强度:</span>
-              <div className="flex-1 h-2 bg-secondary-200 rounded-full overflow-hidden">
+          <div className='space-y-2'>
+            <div className='flex items-center gap-2'>
+              <span className='text-xs text-secondary-600'>密码强度:</span>
+              <div className='flex-1 h-2 bg-secondary-200 rounded-full overflow-hidden'>
                 <div
                   className={cn(
                     'h-full transition-all duration-300 ease-out',
-                    strengthColors[strength.level]
+                    strengthColors[strength.level],
                   )}
                   style={{ width: `${(strength.score / 4) * 100}%` }}
                 />
               </div>
-              <span className={cn(
-                'text-xs font-medium',
-                {
+              <span
+                className={cn('text-xs font-medium', {
                   'text-error-600': strength.level === 'weak',
                   'text-warning-600': strength.level === 'fair',
                   'text-blue-600': strength.level === 'good',
                   'text-success-600': strength.level === 'strong',
-                }
-              )}>
+                })}
+              >
                 {strengthLabels[strength.level]}
               </span>
             </div>
 
             {strength.feedback.length > 0 && (
-              <ul className="text-xs text-secondary-600 space-y-1">
-                {strength.feedback.map((feedback, index) => (
-                  <li key={index} className="flex items-center gap-1">
-                    <span className="w-1 h-1 bg-secondary-400 rounded-full flex-shrink-0" />
+              <ul className='text-xs text-secondary-600 space-y-1'>
+                {strength.feedback.map((feedback) => (
+                  <li key={feedback} className='flex items-center gap-1'>
+                    <span className='w-1 h-1 bg-secondary-400 rounded-full flex-shrink-0' />
                     {feedback}
                   </li>
                 ))}
@@ -209,49 +261,9 @@ const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
         )}
       </div>
     );
-  }
+  },
 );
 
 PasswordInput.displayName = 'PasswordInput';
-
-// 图标组件
-const EyeIcon = () => (
-  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-    />
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-    />
-  </svg>
-);
-
-const EyeOffIcon = () => (
-  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21"
-    />
-  </svg>
-);
-
-const ErrorIcon = () => (
-  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-    />
-  </svg>
-);
 
 export default PasswordInput;

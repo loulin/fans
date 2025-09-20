@@ -30,7 +30,11 @@ export function formatErrorMessage(error: unknown): string {
  * 延迟函数，用于测试或演示
  */
 export function delay(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve();
+    }, ms);
+  });
 }
 
 /**

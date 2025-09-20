@@ -57,7 +57,7 @@ interface RootLayoutProps {
   children: ReactNode;
 }
 
-export default function RootLayout({ children }: RootLayoutProps): JSX.Element {
+export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang='zh-CN' className={inter.variable}>
       <body className={`${inter.className} antialiased`}>

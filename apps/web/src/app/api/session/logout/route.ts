@@ -1,14 +1,14 @@
 import { NextResponse } from 'next/server';
 
-import { createServerApiClient } from '../../../../lib/api-client';
-import { getRefreshTokenFromCookie, clearTokenCookies } from '../../../../lib/auth/cookies';
+import { createServerApiClient } from '@/lib/api-client';
+import { getRefreshTokenFromCookie, clearTokenCookies } from '@/lib/auth/cookies';
 
 export async function POST(): Promise<NextResponse> {
   try {
-    const refreshToken = getRefreshTokenFromCookie();
+    const refreshToken = await getRefreshTokenFromCookie();
 
     // Always clear cookies first, regardless of API call success
-    clearTokenCookies();
+    await clearTokenCookies();
 
     // If we have a refresh token, try to notify the server
     if (refreshToken) {
@@ -26,7 +26,7 @@ export async function POST(): Promise<NextResponse> {
     return NextResponse.json({ ok: true });
   } catch {
     // Always clear cookies and return success for logout operations
-    clearTokenCookies();
+    await clearTokenCookies();
     return NextResponse.json({ ok: true });
   }
 }

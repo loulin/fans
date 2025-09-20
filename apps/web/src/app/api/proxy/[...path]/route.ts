@@ -1,14 +1,14 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
-import { isApiClientError, parseApiErrorBody } from '../../../../../src/lib/api/error-helpers';
-import { authControllerRefresh } from '../../../../../src/lib/api-client';
+import { isApiClientError, parseApiErrorBody } from '@/lib/api/error-helpers';
+import { authControllerRefresh } from '@/lib/api-client';
 import {
   apiBase,
   getAccessTokenFromCookie,
   getRefreshTokenFromCookie,
   setTokenCookies,
   clearTokenCookies,
-} from '../../../../../src/lib/auth/cookies';
+} from '@/lib/auth/cookies';
 
 async function forward(
   req: NextRequest,
@@ -22,7 +22,7 @@ async function forward(
       headers[k] = v;
     }
   });
-  if (at) headers['Authorization'] = `Bearer ${at}`;
+  if (at) headers.Authorization = `Bearer ${at}`;
 
   const init: RequestInit = {
     method: req.method,
@@ -42,9 +42,9 @@ async function forward(
 }
 
 async function refreshAccessToken(): Promise<string | NextResponse | null> {
-  const refreshToken = getRefreshTokenFromCookie();
+  const refreshToken = await getRefreshTokenFromCookie();
   if (!refreshToken) {
-    clearTokenCookies();
+    await clearTokenCookies();
     return null;
   }
 
@@ -56,14 +56,14 @@ async function refreshAccessToken(): Promise<string | NextResponse | null> {
     });
 
     if (result.data?.accessToken && result.data?.refreshToken) {
-      setTokenCookies(result.data.accessToken, result.data.refreshToken);
+      await setTokenCookies(result.data.accessToken, result.data.refreshToken);
       return result.data.accessToken;
     }
 
-    clearTokenCookies();
+    await clearTokenCookies();
     return null;
   } catch (error: unknown) {
-    clearTokenCookies();
+    await clearTokenCookies();
 
     if (isApiClientError(error)) {
       const apiError = parseApiErrorBody(error.body);
@@ -92,7 +92,7 @@ export async function GET(
   { params }: { params: { path: string[] } },
 ): Promise<NextResponse> {
   const path = params.path.join('/');
-  const at = getAccessTokenFromCookie();
+  const at = await getAccessTokenFromCookie();
   const base = apiBase();
   const shouldIncludeBody = !['GET', 'HEAD'].includes(req.method);
   const originalBody = shouldIncludeBody ? await req.arrayBuffer() : null;

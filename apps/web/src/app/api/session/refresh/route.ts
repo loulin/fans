@@ -10,9 +10,9 @@ import {
 
 export async function POST(): Promise<NextResponse> {
   try {
-    const refreshToken = getRefreshTokenFromCookie();
+    const refreshToken = await getRefreshTokenFromCookie();
     if (!refreshToken) {
-      clearTokenCookies();
+      await clearTokenCookies();
       return NextResponse.json({ error: 'No refresh token' }, { status: 401 });
     }
 
@@ -26,21 +26,21 @@ export async function POST(): Promise<NextResponse> {
     if (result.data) {
       const { accessToken, refreshToken: newRefreshToken } = result.data;
       if (!accessToken || !newRefreshToken) {
-        clearTokenCookies();
+        await clearTokenCookies();
         return NextResponse.json({ error: 'Invalid response from server' }, { status: 500 });
       }
 
       // Update cookies with new tokens
-      setTokenCookies(accessToken, newRefreshToken);
+      await setTokenCookies(accessToken, newRefreshToken);
       return NextResponse.json({ ok: true });
     }
 
     // This shouldn't happen with the generated client, but just in case
-    clearTokenCookies();
+    await clearTokenCookies();
     return NextResponse.json({ error: 'Unexpected response format' }, { status: 500 });
   } catch (error: unknown) {
     // Clear cookies on any error
-    clearTokenCookies();
+    await clearTokenCookies();
 
     // Handle API errors from generated client
     if (isApiClientError(error)) {

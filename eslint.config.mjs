@@ -1,0 +1,156 @@
+import airbnbExtended from 'eslint-config-airbnb-extended';
+import globals from 'globals';
+
+const mapConfigToFiles = (configs, files) =>
+  configs.map((config) => ({
+    ...config,
+    files,
+  }));
+
+const webFiles = ['apps/web/**/*.{js,jsx,ts,tsx}', 'apps/web/**/*.d.ts'];
+const nodeFiles = [
+  'apps/api/**/*.{js,ts,cts,mts}',
+  'packages/**/*.{js,ts,cts,mts}',
+  'apps/web/*.{js,ts,cts,mts}',
+  'apps/web/**/*.{config.js,config.cjs,config.mjs,config.ts}',
+  'apps/web/playwright.config.ts',
+  'apps/web/postcss.config.js',
+  'apps/web/tailwind.config.js',
+  'apps/web/next.config.js',
+  'apps/web/middleware.ts',
+  'apps/web/src/app/api/**/*.{ts,tsx}',
+  'apps/web/src/lib/**/*.{ts,tsx}',
+];
+const testFiles = [
+  '**/*.test.{js,jsx,ts,tsx}',
+  '**/*.spec.{js,jsx,ts,tsx}',
+  'apps/api/test/**/*.{js,ts}',
+];
+
+export default [
+  {
+    name: 'ignores',
+    ignores: [
+      '**/node_modules/**',
+      '**/.next/**',
+      '**/dist/**',
+      '**/build/**',
+      '**/coverage/**',
+      '.turbo/**',
+      '.trash/**',
+      'apps/web/next-env.d.ts',
+    ],
+  },
+  airbnbExtended.plugins.stylistic,
+  airbnbExtended.plugins.importX,
+  airbnbExtended.plugins.node,
+  airbnbExtended.plugins.react,
+  airbnbExtended.plugins.reactHooks,
+  airbnbExtended.plugins.reactA11y,
+  airbnbExtended.plugins.next,
+  airbnbExtended.plugins.typescriptEslint,
+  ...airbnbExtended.configs.base.recommended,
+  ...airbnbExtended.extensions.base.typescript,
+  ...mapConfigToFiles(
+    [...airbnbExtended.configs.react.recommended, ...airbnbExtended.configs.react.typescript],
+    webFiles,
+  ),
+  ...mapConfigToFiles(
+    [...airbnbExtended.configs.next.recommended, ...airbnbExtended.configs.next.typescript],
+    webFiles,
+  ),
+  ...mapConfigToFiles(airbnbExtended.configs.node.recommended, nodeFiles),
+  {
+    name: 'globals-browser',
+    files: webFiles,
+    languageOptions: {
+      globals: {
+        ...globals.browser,
+        ...globals.node,
+      },
+    },
+  },
+  {
+    name: 'globals-node',
+    files: nodeFiles,
+    languageOptions: {
+      globals: globals.node,
+    },
+  },
+  {
+    name: 'import-settings',
+    settings: {
+      'import-x/resolver': {
+        typescript: {
+          alwaysTryTypes: true,
+          project: [
+            './tsconfig.json', 
+            './apps/*/tsconfig.json', 
+            './packages/shared-types/tsconfig.json',
+            './packages/api-client/tsconfig.json'
+          ],
+        },
+      },
+    },
+    rules: {
+      'n/no-unsupported-features/node-builtins': 'off',
+      '@stylistic/max-len': [
+        'error',
+        {
+          code: 100,
+          tabWidth: 2,
+          ignoreStrings: true,
+          ignoreTemplateLiterals: true,
+          ignoreComments: true,
+          ignoreRegExpLiterals: true,
+        },
+      ],
+      'react/require-default-props': 'off',
+      'import-x/extensions': [
+        'error',
+        'ignorePackages',
+        {
+          js: 'never',
+          jsx: 'never',
+          ts: 'never',
+          tsx: 'never',
+        },
+      ],
+      'import-x/no-extraneous-dependencies': [
+        'error',
+        {
+          devDependencies: [
+            '**/*.test.{js,jsx,ts,tsx}',
+            '**/*.spec.{js,jsx,ts,tsx}',
+            '**/__tests__/**/*.{js,jsx,ts,tsx}',
+            '**/playwright.config.{js,ts}',
+            '**/jest.config.{js,ts}',
+            '**/postcss.config.{js,ts}',
+            '**/tailwind.config.{js,ts}',
+            '**/next.config.{js,ts}',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    name: 'globals-tests',
+    files: testFiles,
+    languageOptions: {
+      globals: {
+        ...globals.node,
+        ...globals.jest,
+      },
+    },
+  },
+  {
+    name: 'typescript-project-service',
+    files: ['**/*.ts', '**/*.tsx'],
+    languageOptions: {
+      parserOptions: {
+        tsconfigRootDir: new URL('.', import.meta.url).pathname,
+        projectService: true,
+      },
+    },
+  },
+];

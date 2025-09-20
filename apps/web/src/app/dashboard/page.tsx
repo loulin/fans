@@ -6,7 +6,7 @@ import { ErrorCard } from '../../components/ui/ErrorCard';
 import { LoadingCard } from '../../components/ui/LoadingSpinner';
 import { useUser } from '../../lib/hooks/useUser';
 
-export default function DashboardPage(): JSX.Element {
+export default function DashboardPage() {
   const { user, loading, error, logout, refresh } = useUser();
 
   // 如果有认证错误，显示登录提示
@@ -55,7 +55,10 @@ export default function DashboardPage(): JSX.Element {
                 <div className='bg-white rounded-lg shadow-sm border border-gray-200 p-6'>
                   <h2 className='text-xl font-semibold text-gray-900 mb-4'>快速操作</h2>
                   <div className='grid grid-cols-1 md:grid-cols-3 gap-4'>
-                    <button className='p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-left'>
+                    <button
+                      type='button'
+                      className='p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-left'
+                    >
                       <div className='flex items-center mb-2'>
                         <svg
                           className='w-6 h-6 text-blue-600 mr-2'
@@ -75,7 +78,10 @@ export default function DashboardPage(): JSX.Element {
                       <p className='text-sm text-gray-600'>开始您的创作之旅</p>
                     </button>
 
-                    <button className='p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-left'>
+                    <button
+                      type='button'
+                      className='p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-left'
+                    >
                       <div className='flex items-center mb-2'>
                         <svg
                           className='w-6 h-6 text-green-600 mr-2'
@@ -95,7 +101,10 @@ export default function DashboardPage(): JSX.Element {
                       <p className='text-sm text-gray-600'>完善您的个人信息</p>
                     </button>
 
-                    <button className='p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-left'>
+                    <button
+                      type='button'
+                      className='p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-left'
+                    >
                       <div className='flex items-center mb-2'>
                         <svg
                           className='w-6 h-6 text-purple-600 mr-2'

@@ -6,9 +6,9 @@ interface ErrorCardProps {
   className?: string;
 }
 
-export function ErrorCard({ error, onRetry, className = '' }: ErrorCardProps): JSX.Element {
-  const getErrorMessage = (error: ApiError) => {
-    switch (error.code) {
+export function ErrorCard({ error, onRetry, className = '' }: ErrorCardProps) {
+  const getErrorMessage = (apiError: ApiError) => {
+    switch (apiError.code) {
       case 'UNAUTHORIZED':
         return '您的登录状态已过期，请重新登录';
       case 'NETWORK_ERROR':
@@ -16,7 +16,7 @@ export function ErrorCard({ error, onRetry, className = '' }: ErrorCardProps): J
       case 'INVALID_RESPONSE':
         return '服务器响应异常，请稍后重试';
       default:
-        return error.message || '发生了未知错误';
+        return apiError.message || '发生了未知错误';
     }
   };
 
@@ -57,6 +57,7 @@ export function ErrorCard({ error, onRetry, className = '' }: ErrorCardProps): J
           {shouldShowRetry && onRetry && (
             <div className='mt-3'>
               <button
+                type='button'
                 onClick={() => {
                   onRetry();
                 }}

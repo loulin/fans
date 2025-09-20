@@ -1,7 +1,30 @@
-"use client";
+'use client';
 
-import { forwardRef, InputHTMLAttributes, ReactNode } from 'react';
+import type { InputHTMLAttributes, ReactNode } from 'react';
+import { forwardRef } from 'react';
+
 import { cn } from '@/lib/utils';
+
+function ErrorIcon() {
+  return (
+    <svg className='w-3 h-3' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+      <path
+        strokeLinecap='round'
+        strokeLinejoin='round'
+        strokeWidth={2}
+        d='M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z'
+      />
+    </svg>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg className='w-3 h-3' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+      <path strokeLinecap='round' strokeLinejoin='round' strokeWidth={2} d='M5 13l4 4L19 7' />
+    </svg>
+  );
+}
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -17,22 +40,25 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({
-    className,
-    type = 'text',
-    label,
-    error,
-    success,
-    hint,
-    leftIcon,
-    rightIcon,
-    leftAddon,
-    rightAddon,
-    variant = 'outlined',
-    inputSize = 'md',
-    id,
-    ...props
-  }, ref) => {
+  (
+    {
+      className,
+      type = 'text',
+      label,
+      error,
+      success,
+      hint,
+      leftIcon,
+      rightIcon,
+      leftAddon,
+      rightAddon,
+      variant = 'outlined',
+      inputSize = 'md',
+      id,
+      ...props
+    },
+    ref,
+  ) => {
     const inputId = id || `input-${Math.random().toString(36).substr(2, 9)}`;
 
     const baseClasses = cn(
@@ -53,7 +79,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         'pr-9': rightIcon && inputSize === 'sm',
         'pr-10': rightIcon && inputSize === 'md',
         'pr-12': rightIcon && inputSize === 'lg',
-      }
+      },
     );
 
     const variantClasses = {
@@ -63,7 +89,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         {
           'border border-error-300 focus:ring-error-500': error,
           'border border-success-300 focus:ring-success-500': success,
-        }
+        },
       ),
       filled: cn(
         'border-0 bg-secondary-100 rounded-lg',
@@ -71,7 +97,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         {
           'bg-error-50 focus:ring-error-500': error,
           'bg-success-50 focus:ring-success-500': success,
-        }
+        },
       ),
       outlined: cn(
         'border rounded-lg bg-white',
@@ -80,7 +106,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         {
           'border-error-300 focus:ring-error-500': error,
           'border-success-300 focus:ring-success-500': success,
-        }
+        },
       ),
     };
 
@@ -104,37 +130,34 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
     };
 
     return (
-      <div className="space-y-1">
+      <div className='space-y-1'>
         {/* Label */}
         {label && (
-          <label
-            htmlFor={inputId}
-            className="block text-sm font-medium text-secondary-700"
-          >
+          <label htmlFor={inputId} className='block text-sm font-medium text-secondary-700'>
             {label}
           </label>
         )}
 
         {/* Input Container */}
-        <div className="relative flex rounded-lg shadow-sm">
+        <div className='relative flex rounded-lg shadow-sm'>
           {/* Left Addon */}
           {leftAddon && (
-            <div className="inline-flex items-center px-3 rounded-l-lg border border-r-0 border-secondary-300 bg-secondary-50 text-secondary-500 text-sm">
+            <div className='inline-flex items-center px-3 rounded-l-lg border border-r-0 border-secondary-300 bg-secondary-50 text-secondary-500 text-sm'>
               {leftAddon}
             </div>
           )}
 
           {/* Input Wrapper */}
-          <div className="relative flex-1">
+          <div className='relative flex-1'>
             {/* Left Icon */}
             {leftIcon && (
-              <div className={cn(
-                iconPositionClasses.left[inputSize],
-                'text-secondary-400 pointer-events-none'
-              )}>
-                <div className={iconClasses[inputSize]}>
-                  {leftIcon}
-                </div>
+              <div
+                className={cn(
+                  iconPositionClasses.left[inputSize],
+                  'text-secondary-400 pointer-events-none',
+                )}
+              >
+                <div className={iconClasses[inputSize]}>{leftIcon}</div>
               </div>
             )}
 
@@ -150,48 +173,48 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
                   'rounded-r-none': rightAddon,
                   'rounded-lg': !leftAddon && !rightAddon,
                 },
-                className
+                className,
               )}
               ref={ref}
               aria-invalid={!!error}
               aria-describedby={cn(
                 error && `${inputId}-error`,
                 success && `${inputId}-success`,
-                hint && `${inputId}-hint`
+                hint && `${inputId}-hint`,
               )}
               {...props}
             />
 
             {/* Right Icon */}
             {rightIcon && (
-              <div className={cn(
-                iconPositionClasses.right[inputSize],
-                'text-secondary-400 pointer-events-none'
-              )}>
-                <div className={iconClasses[inputSize]}>
-                  {rightIcon}
-                </div>
+              <div
+                className={cn(
+                  iconPositionClasses.right[inputSize],
+                  'text-secondary-400 pointer-events-none',
+                )}
+              >
+                <div className={iconClasses[inputSize]}>{rightIcon}</div>
               </div>
             )}
           </div>
 
           {/* Right Addon */}
           {rightAddon && (
-            <div className="inline-flex items-center px-3 rounded-r-lg border border-l-0 border-secondary-300 bg-secondary-50 text-secondary-500 text-sm">
+            <div className='inline-flex items-center px-3 rounded-r-lg border border-l-0 border-secondary-300 bg-secondary-50 text-secondary-500 text-sm'>
               {rightAddon}
             </div>
           )}
         </div>
 
         {/* Helper Text */}
-        <div className="space-y-1">
+        <div className='space-y-1'>
           {error && (
             <p
               id={`${inputId}-error`}
-              className="text-sm text-error-600 flex items-start gap-1 animate-slide-in"
-              role="alert"
+              className='text-sm text-error-600 flex items-start gap-1 animate-slide-in'
+              role='alert'
             >
-              <span className="flex-shrink-0 mt-0.5">
+              <span className='flex-shrink-0 mt-0.5'>
                 <ErrorIcon />
               </span>
               {error}
@@ -201,9 +224,9 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           {success && !error && (
             <p
               id={`${inputId}-success`}
-              className="text-sm text-success-600 flex items-start gap-1 animate-slide-in"
+              className='text-sm text-success-600 flex items-start gap-1 animate-slide-in'
             >
-              <span className="flex-shrink-0 mt-0.5">
+              <span className='flex-shrink-0 mt-0.5'>
                 <CheckIcon />
               </span>
               {success}
@@ -211,87 +234,69 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           )}
 
           {hint && !error && !success && (
-            <p
-              id={`${inputId}-hint`}
-              className="text-sm text-secondary-500"
-            >
+            <p id={`${inputId}-hint`} className='text-sm text-secondary-500'>
               {hint}
             </p>
           )}
         </div>
       </div>
     );
-  }
+  },
 );
 
 Input.displayName = 'Input';
 
-// 图标组件
-const ErrorIcon = () => (
-  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-    />
-  </svg>
-);
-
-const CheckIcon = () => (
-  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M5 13l4 4L19 7"
-    />
-  </svg>
-);
-
 // 常用图标导出
-export const EmailIcon = () => (
-  <svg className="w-full h-full" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"
-    />
-  </svg>
-);
+export function EmailIcon() {
+  return (
+    <svg className='w-full h-full' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+      <path
+        strokeLinecap='round'
+        strokeLinejoin='round'
+        strokeWidth={2}
+        d='M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207'
+      />
+    </svg>
+  );
+}
 
-export const LockIcon = () => (
-  <svg className="w-full h-full" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-    />
-  </svg>
-);
+export function LockIcon() {
+  return (
+    <svg className='w-full h-full' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+      <path
+        strokeLinecap='round'
+        strokeLinejoin='round'
+        strokeWidth={2}
+        d='M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z'
+      />
+    </svg>
+  );
+}
 
-export const UserIcon = () => (
-  <svg className="w-full h-full" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-    />
-  </svg>
-);
+export function UserIcon() {
+  return (
+    <svg className='w-full h-full' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+      <path
+        strokeLinecap='round'
+        strokeLinejoin='round'
+        strokeWidth={2}
+        d='M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z'
+      />
+    </svg>
+  );
+}
 
-export const SearchIcon = () => (
-  <svg className="w-full h-full" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-    />
-  </svg>
-);
+export function SearchIcon() {
+  return (
+    <svg className='w-full h-full' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+      <path
+        strokeLinecap='round'
+        strokeLinejoin='round'
+        strokeWidth={2}
+        d='M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z'
+      />
+    </svg>
+  );
+}
 
 export default Input;

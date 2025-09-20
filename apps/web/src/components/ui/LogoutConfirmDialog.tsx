@@ -16,7 +16,7 @@ export function LogoutConfirmDialog({
   onClose,
   onConfirm,
   loading = false,
-}: LogoutConfirmDialogProps): JSX.Element | null {
+}: LogoutConfirmDialogProps) {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const handleConfirm = async (): Promise<void> => {
@@ -57,18 +57,16 @@ export function LogoutConfirmDialog({
 
         <div className='flex justify-end space-x-3'>
           <button
-            onClick={() => {
-              onClose();
-            }}
+            type='button'
+            onClick={onClose}
             disabled={isLoggingOut || loading}
             className='px-4 py-2 text-gray-700 bg-gray-200 rounded hover:bg-gray-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
           >
             取消
           </button>
           <button
-            onClick={() => {
-              void handleConfirm();
-            }}
+            type='button'
+            onClick={handleConfirm}
             disabled={isLoggingOut || loading}
             className='px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center'
           >

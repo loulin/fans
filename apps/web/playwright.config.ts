@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import path from 'path';
+import path from 'node:path';
 
 const WEB_PORT = Number(process.env.PLAYWRIGHT_WEB_PORT ?? 3100);
 const MOCK_PORT = Number(process.env.PLAYWRIGHT_MOCK_PORT ?? 4101);

@@ -45,7 +45,7 @@ interface ApiClientError extends Error {
 }
 
 export function createServerApiClient(accessToken?: string): {
-  post: (options: PostOptions) => Promise<{ data: unknown; status: number }>;
+  post: (_options: PostOptions) => Promise<{ data: unknown; status: number }>;
 } {
   // We'll use the @hey-api/client-fetch directly for now
   // since the generated client has module export issues

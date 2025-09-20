@@ -10,15 +10,15 @@ interface NavigationProps {
   logoutLoading?: boolean;
 }
 
-export function Navigation({
-  userDisplayName,
-  onLogout,
-  logoutLoading = false,
-}: NavigationProps): JSX.Element {
+export function Navigation({ userDisplayName, onLogout, logoutLoading = false }: NavigationProps) {
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
 
   const handleLogoutClick = (): void => {
     setShowLogoutDialog(true);
+  };
+
+  const handlePlaceholderNavigation = (): void => {
+    // 未来替换为真实导航逻辑
   };
 
   const handleLogoutConfirm = async (): Promise<void> => {
@@ -47,18 +47,20 @@ export function Navigation({
                 >
                   仪表板
                 </a>
-                <a
-                  href='#'
+                <button
+                  type='button'
+                  onClick={handlePlaceholderNavigation}
                   className='text-gray-500 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium'
                 >
                   项目
-                </a>
-                <a
-                  href='#'
+                </button>
+                <button
+                  type='button'
+                  onClick={handlePlaceholderNavigation}
                   className='text-gray-500 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium'
                 >
                   订单
-                </a>
+                </button>
               </div>
             </div>
 
@@ -66,9 +68,13 @@ export function Navigation({
             <div className='flex items-center'>
               <div className='flex items-center space-x-4'>
                 {userDisplayName && (
-                  <span className='text-sm text-gray-700'>欢迎，{userDisplayName}</span>
+                  <span className='text-sm text-gray-700'>
+                    欢迎，
+                    {userDisplayName}
+                  </span>
                 )}
                 <button
+                  type='button'
                   onClick={handleLogoutClick}
                   disabled={logoutLoading}
                   className='bg-gray-800 text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
@@ -89,18 +95,20 @@ export function Navigation({
             >
               仪表板
             </a>
-            <a
-              href='#'
+            <button
+              type='button'
+              onClick={handlePlaceholderNavigation}
               className='text-gray-500 hover:text-gray-700 block px-3 py-2 rounded-md text-base font-medium'
             >
               项目
-            </a>
-            <a
-              href='#'
+            </button>
+            <button
+              type='button'
+              onClick={handlePlaceholderNavigation}
               className='text-gray-500 hover:text-gray-700 block px-3 py-2 rounded-md text-base font-medium'
             >
               订单
-            </a>
+            </button>
           </div>
         </div>
       </nav>
