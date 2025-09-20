@@ -1,288 +1,147 @@
 # 后端开发指南
 
-基于 NestJS 的后端开发实用指南，包含具体实现示例和最佳实践。
+NestJS 后端开发实用指南，专注于具体实现和最佳实践。
 
-## 文件组织规范
+## 📁 模块结构现状
 
-### 单一职责原则
+`apps/api/src/modules/auth` 已完成 DTO 拆分，目录结构如下，后续新增响应/请求 DTO 时请保持同样的颗粒度：
 
-**一个文件只包含一个类**，确保代码清晰和可维护：
+```
+modules/auth/
+├── dto/
+│   ├── auth/
+│   │   ├── link-identity-response.dto.ts
+│   │   ├── login-response.dto.ts
+│   │   ├── logout-response.dto.ts
+│   │   ├── refresh-response.dto.ts
+│   │   ├── register-response.dto.ts
+│   │   ├── user-info.dto.ts
+│   │   └── user-profile.dto.ts
+│   ├── link-identity.dto.ts
+│   ├── login.dto.ts
+│   ├── register-profile.dto.ts
+│   └── register.dto.ts
+├── auth.controller.ts
+├── auth.module.ts
+├── auth.service.spec.ts
+└── auth.service.ts
+```
+
+维护建议：
+
+- 响应 DTO 继续归档在 `dto/auth/` 内，按用途命名。
+- 常量或错误码统一放在 `modules/auth/constants/`（已有目录）。
+- 每次重构 DTO 时同步更新 `tests/` 下的 e2e/单元测试。
+
+## 🎯 实用实现模式
+
+### DTO 实现示例
 
 ```typescript
-// ✅ 正确：分离的 DTO 文件
-// user-profile.dto.ts
+// 基于实际项目的 DTO 设计
 export class UserProfileDto {
-  displayName?: string;
-  avatarUrl?: string;
-  bio?: string;
-}
-
-// login-response.dto.ts
-export class LoginResponseDto {
-  userId!: number;
-  accessToken!: string;
-  refreshToken!: string;
-}
-
-// register-response.dto.ts
-export class RegisterResponseDto {
-  userId!: number;
-}
-```
-
-```typescript
-// ❌ 错误：多个类在一个文件
-// auth-response.dto.ts (当前需要拆分的文件)
-export class UserProfileDto { ... }
-export class UserInfoDto { ... }
-export class RegisterResponseDto { ... }
-export class LoginResponseDto { ... }
-export class RefreshResponseDto { ... }
-export class LogoutResponseDto { ... }
-export class LinkIdentityResponseDto { ... }
-export const AUTH_ERROR_CODES = { ... };  // 8个定义在一个文件！
-```
-
-### 建议的文件拆分
-
-对于 `auth-response.dto.ts` 应该拆分为：
-
-```
-dto/
-├── auth/
-│   ├── user-profile.dto.ts       // UserProfileDto
-│   ├── user-info.dto.ts          // UserInfoDto
-│   ├── login-response.dto.ts     // LoginResponseDto
-│   ├── register-response.dto.ts  // RegisterResponseDto
-│   ├── refresh-response.dto.ts   // RefreshResponseDto
-│   ├── logout-response.dto.ts    // LogoutResponseDto
-│   └── link-identity-response.dto.ts // LinkIdentityResponseDto
-└── constants/
-    └── auth-error-codes.ts       // AUTH_ERROR_CODES
-```
-
-## DTO 设计规范
-
-### 基础 DTO 模式
-
-```typescript
-// user-profile.dto.ts
-import { ApiPropertyOptional } from '@nestjs/swagger';
-
-export class UserProfileDto {
-  @ApiPropertyOptional({
-    description: '显示名称',
-    example: 'John Doe',
-  })
+  @ApiPropertyOptional({ description: '显示名称', example: 'John Doe' })
   displayName?: string;
 
-  @ApiPropertyOptional({
-    description: '头像URL',
-    example: 'https://example.com/avatar.jpg',
-  })
+  @ApiPropertyOptional({ description: '头像URL' })
   avatarUrl?: string;
 
-  @ApiPropertyOptional({
-    description: '个人简介',
-    example: '热爱创作的设计师',
-  })
+  @ApiPropertyOptional({ description: '个人简介' })
   bio?: string;
 }
-```
-
-### 响应 DTO 模式
-
-```typescript
-// login-response.dto.ts
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { UserInfoDto } from './user-info.dto';
 
 export class LoginResponseDto {
   @ApiProperty({ description: '用户ID', example: 1 })
   userId!: number;
 
-  @ApiProperty({
-    description: 'JWT访问令牌',
-    example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
-  })
+  @ApiProperty({ description: 'JWT访问令牌' })
   accessToken!: string;
 
-  @ApiProperty({
-    description: '刷新令牌',
-    example: 'rt_AbCdEfGhIjKlMnOpQrStUvWxYz1234567890',
-  })
+  @ApiProperty({ description: '刷新令牌' })
   refreshToken!: string;
 
-  @ApiPropertyOptional({
-    description: '用户信息',
-    type: UserInfoDto,
-  })
+  @ApiPropertyOptional({ type: UserInfoDto })
   user?: UserInfoDto;
 }
 ```
 
-## 控制器设计模式
+## 🔧 控制器实现
 
-### 基于实际项目的控制器结构
-
+### 认证控制器示例
 ```typescript
-// auth.controller.ts
 @Controller('auth')
 @ApiTags('authentication')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('register')
-  @ApiOperation({ summary: '用户注册' })
-  @ApiResponse({
-    status: 201,
-    description: '注册成功',
-    type: RegisterResponseDto,
-  })
-  @ApiResponse({
-    status: 409,
-    description: '身份冲突',
-    schema: {
-      example: {
-        code: 'IDENTITY_CONFLICT',
-        message: '该邮箱已被注册',
-      },
-    },
-  })
-  async register(@Body() dto: RegisterDto, @Ip() ip: string): Promise<RegisterResponseDto> {
+  @ApiResponse({ status: 201, type: RegisterResponseDto })
+  @ApiResponse({ status: 409, description: 'IDENTITY_CONFLICT' })
+  async register(@Body() dto: RegisterDto, @Ip() ip: string) {
     return this.authService.register(dto.provider, dto.identifier, dto.credential, dto.profile, ip);
   }
 
   @Post('login')
-  @ApiOperation({ summary: '用户登录' })
-  async login(@Body() dto: LoginDto, @Ip() ip: string): Promise<LoginResponseDto> {
+  async login(@Body() dto: LoginDto, @Ip() ip: string) {
     return this.authService.login(dto.provider, dto.identifier, dto.credential, ip);
   }
 }
 ```
 
-## 服务层模式
+## ⚡ 服务层实现
 
-### 错误处理模式
-
-基于实际 AuthService 的错误处理：
-
+### 业务逻辑模式
 ```typescript
-// auth.service.ts
 @Injectable()
 export class AuthService {
-  async register(
-    provider: Provider,
-    identifier: string,
-    credential?: string,
-    profile?: Record<string, any>,
-    ip?: string,
-  ) {
-    // 检查身份是否已存在
-    const existing = await this.em.findOne(AuthIdentity, {
-      provider,
-      identifier: this.normalizeIdentifier(provider, identifier),
-    });
-
-    if (existing) {
-      throw new ConflictException({
-        code: 'IDENTITY_CONFLICT',
-        message: 'Identity already exists',
-      });
-    }
-
-    // 具体业务逻辑...
-  }
-
-  async login(provider: Provider, identifier: string, credential: string, ip?: string) {
+  async register(provider: Provider, identifier: string, credential?: string, profile?: any, ip?: string) {
+    // 1. 规范化标识符
     const norm = this.normalizeIdentifier(provider, identifier);
 
-    // 安全检查
-    await this.ensureNotLocked(norm);
-    await this.checkRateLimits(ip, norm);
-
-    // 查找身份
-    const identity = await this.em.findOne(
-      AuthIdentity,
-      {
-        provider,
-        identifier: norm,
-      },
-      { populate: ['user'] },
-    );
-
-    if (!identity) {
-      await this.registerFailure(norm);
-      throw new UnauthorizedException({
-        code: 'IDENTITY_NOT_FOUND',
-        message: 'Identity not found',
-      });
+    // 2. 检查冲突
+    const existing = await this.em.findOne(AuthIdentity, { provider, identifier: norm });
+    if (existing) {
+      throw new ConflictException({ code: 'IDENTITY_CONFLICT', message: 'Identity already exists' });
     }
 
-    // 验证凭证...
+    // 3. 创建用户和身份
+    const user = this.em.create(User, { profile });
+    const identity = this.em.create(AuthIdentity, { user, provider, identifier: norm, secretHash });
+
+    await this.em.flush();
+    return { userId: user.id };
   }
 }
 ```
 
-### 限流和安全模式
-
+### 安全控制实现
 ```typescript
-// 基于实际项目的限流实现
+// 限流检查
 private async checkRateLimits(ip: string | undefined, identifier: string) {
   const limit = 5;
   const windowSec = 60;
 
-  // 按标识符限流
-  const idRes = await this.redis.incrementRateLimit(
-    `login:id:${identifier}`,
-    limit,
-    windowSec
-  );
-
+  const idRes = await this.redis.incrementRateLimit(`login:id:${identifier}`, limit, windowSec);
   if (idRes.count > limit) {
-    throw new HttpException(
-      { code: 'RATE_LIMITED', message: 'Too many requests' },
-      HttpStatus.TOO_MANY_REQUESTS
-    );
+    throw new HttpException({ code: 'RATE_LIMITED', message: 'Too many requests' }, HttpStatus.TOO_MANY_REQUESTS);
   }
+}
 
-  // 按IP限流
-  if (ip) {
-    const ipRes = await this.redis.incrementRateLimit(
-      `login:ip:${ip}`,
-      limit,
-      windowSec
-    );
-
-    if (ipRes.count > limit) {
-      throw new HttpException(
-        { code: 'RATE_LIMITED', message: 'Too many requests' },
-        HttpStatus.TOO_MANY_REQUESTS
-      );
-    }
+// 账户锁定检查
+private async ensureNotLocked(identifier: string) {
+  const locked = await this.redis.get(`auth:lock:${identifier}`);
+  if (locked) {
+    throw new ForbiddenException({ code: 'LOCKED', message: 'Account temporarily locked' });
   }
 }
 ```
 
-## 实体设计模式
+## 🗄️ 数据层实现
 
-### 基于实际项目的实体设计
-
+### 实体设计示例
 ```typescript
-// user.entity.ts - 单一实体文件
-import { Entity, PrimaryKey, Property, Index } from '@mikro-orm/core';
-
-export interface UserProfile {
-  displayName?: string;
-  avatarUrl?: string;
-  bio?: string;
-  categories?: string[];
-  socialLinks?: Record<string, string>;
-  location?: { country?: string; city?: string };
-}
-
+// 基于实际项目的实体设计
 @Entity({ tableName: 'users' })
-@Index({ name: 'idx_users_created_at', properties: ['createdAt'] })
 export class User {
   @PrimaryKey()
   id!: number;
@@ -293,104 +152,58 @@ export class User {
   @Property({ default: 'active' })
   status: string = 'active';
 
-  @Property({ type: 'datetime', nullable: true })
-  deletedAt?: Date;
-
   @Property({ onCreate: () => new Date() })
   createdAt: Date = new Date();
-
-  @Property({ onUpdate: () => new Date() })
-  updatedAt: Date = new Date();
 }
 ```
 
-## 常量和配置管理
-
-### 错误码管理
-
+### Repository 模式
 ```typescript
-// constants/auth-error-codes.ts - 单独的常量文件
-export const AUTH_ERROR_CODES = {
-  IDENTITY_CONFLICT: {
-    code: 'IDENTITY_CONFLICT',
-    message: '该认证身份已存在',
-    status: 409,
-  },
-  INVALID_CREDENTIALS: {
-    code: 'INVALID_CREDENTIALS',
-    message: '凭证无效',
-    status: 401,
-  },
-  RATE_LIMITED: {
-    code: 'RATE_LIMITED',
-    message: '请求过于频繁',
-    status: 429,
-  },
-  // ... 其他错误码
-} as const;
+// 使用 EntityManager 进行数据操作
+@Injectable()
+export class AuthService {
+  constructor(private readonly em: EntityManager) {}
 
-export type AuthErrorCode = keyof typeof AUTH_ERROR_CODES;
+  async findUserByIdentity(provider: Provider, identifier: string) {
+    return this.em.findOne(AuthIdentity, { provider, identifier }, { populate: ['user'] });
+  }
+}
 ```
 
-## 测试模式
+## ✅ 测试实现
 
-### 服务层测试
-
+### 单元测试模式
 ```typescript
-// auth.service.spec.ts
 describe('AuthService', () => {
   let service: AuthService;
-  let em: EntityManager;
 
   beforeEach(async () => {
     const module = await Test.createTestingModule({
-      providers: [
-        AuthService,
-        { provide: EntityManager, useValue: mockEntityManager },
-        { provide: JwtService, useValue: mockJwtService },
-        { provide: RedisService, useValue: mockRedisService },
-      ],
+      providers: [AuthService, { provide: EntityManager, useValue: mockEntityManager }],
     }).compile();
-
     service = module.get<AuthService>(AuthService);
-    em = module.get<EntityManager>(EntityManager);
   });
 
-  describe('register', () => {
-    it('should throw IDENTITY_CONFLICT when user already exists', async () => {
-      // Arrange
-      em.findOne = jest.fn().mockResolvedValue({ id: 1 });
+  it('should throw IDENTITY_CONFLICT when user exists', async () => {
+    // Arrange
+    mockEntityManager.findOne.mockResolvedValue({ id: 1 });
 
-      // Act & Assert
-      await expect(service.register('email', 'test@example.com', 'password')).rejects.toThrow(
-        ConflictException,
-      );
-    });
+    // Act & Assert
+    await expect(service.register('email', 'test@test.com', 'pass')).rejects.toThrow(ConflictException);
   });
 });
 ```
 
-## 部署和配置
+## 🚀 实用工具
 
-### 环境配置模式
-
+### 配置管理
 ```typescript
 // config/app.config.ts
 export default () => ({
   port: parseInt(process.env.PORT, 10) || 3000,
-  database: {
-    host: process.env.DATABASE_HOST,
-    port: parseInt(process.env.DATABASE_PORT, 10) || 5432,
-  },
-  jwt: {
-    secret: process.env.JWT_SECRET,
-    expiresIn: process.env.JWT_EXPIRES_IN || '15m',
-  },
-  redis: {
-    host: process.env.REDIS_HOST || 'localhost',
-    port: parseInt(process.env.REDIS_PORT, 10) || 6379,
-  },
+  database: { host: process.env.DATABASE_HOST },
+  jwt: { secret: process.env.JWT_SECRET },
 });
 ```
 
-这个指南基于项目实际代码编写，确保了实用性和可操作性。
+更多架构约束参考: `docs/standards/coding-standards.md`

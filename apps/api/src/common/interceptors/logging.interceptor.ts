@@ -31,21 +31,14 @@ export class LoggingInterceptor implements NestInterceptor {
           const { statusCode } = response;
           const contentLength = response.get('content-length') || 0;
 
-          const logData = {
-            method,
-            url,
-            statusCode,
-            contentLength,
-            userAgent,
-            ip,
-            responseTime: `${duration}ms`,
-            timestamp: new Date().toISOString(),
-          };
+          // Nginx-style access log format: IP - - [timestamp] "METHOD /path HTTP/1.1" status size "referer" "user-agent" response_time
+          const timestamp = new Date().toISOString().replace('T', ' ').replace('Z', '');
+          const logLine = `${ip} - - [${timestamp}] "${method} ${url}" ${statusCode} ${contentLength} "-" "${userAgent}" ${duration}ms`;
 
           if (statusCode >= 400) {
-            this.logger.warn('HTTP Request', logData);
+            this.logger.warn(logLine);
           } else {
-            this.logger.log('HTTP Request', logData);
+            console.log(logLine);
           }
         },
         error: (error) => {
@@ -53,18 +46,10 @@ export class LoggingInterceptor implements NestInterceptor {
           const duration = Math.round(endTime - startTime);
           const { statusCode } = response;
 
-          const logData = {
-            method,
-            url,
-            statusCode: statusCode || 500,
-            userAgent,
-            ip,
-            responseTime: `${duration}ms`,
-            timestamp: new Date().toISOString(),
-            error: error.message,
-          };
+          const timestamp = new Date().toISOString().replace('T', ' ').replace('Z', '');
+          const logLine = `${ip} - - [${timestamp}] "${method} ${url}" ${statusCode || 500} 0 "-" "${userAgent}" ${duration}ms [ERROR: ${error.message}]`;
 
-          this.logger.error('HTTP Request Error', logData);
+          this.logger.error(logLine);
         },
       }),
     );

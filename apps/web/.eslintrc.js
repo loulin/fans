@@ -1,5 +1,5 @@
 module.exports = {
-  extends: ['@fans/eslint-config/nextjs.js'],
+  extends: ['next/core-web-vitals'],
   parserOptions: {
     project: './tsconfig.json',
     tsconfigRootDir: __dirname,

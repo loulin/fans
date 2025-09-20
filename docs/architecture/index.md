@@ -10,7 +10,7 @@
 
 - **[技术栈选择](./tech-stack.md)** - 详细的技术选型说明和演进路径
 - **[项目源码树](./source-tree.md)** - Monorepo 结构和文件组织规范
-- **[编码规范](./coding-standards.md)** - TypeScript、React、NestJS 编码标准
+- **[编码规范](../standards/coding-standards.md)** - TypeScript、React、NestJS 编码标准
 - **[部署架构](./deploy.md)** - 详细的部署方案、监控运维和成本分析
 
 ## 架构设计原则

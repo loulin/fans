@@ -14,14 +14,12 @@ import { LoginDto } from './dto/login.dto';
 import { LinkIdentityDto } from './dto/link-identity.dto';
 import { ApiError } from '../../common/dto/api-error.dto';
 import { RefreshTokenGuard } from './guards/refresh-token.guard';
-import {
-  RegisterResponseDto,
-  LoginResponseDto,
-  RefreshResponseDto,
-  LogoutResponseDto,
-  LinkIdentityResponseDto,
-  AUTH_ERROR_CODES,
-} from './dto/auth-response.dto';
+import { RegisterResponseDto } from './dto/auth/register-response.dto';
+import { LoginResponseDto } from './dto/auth/login-response.dto';
+import { RefreshResponseDto } from './dto/auth/refresh-response.dto';
+import { LogoutResponseDto } from './dto/auth/logout-response.dto';
+import { LinkIdentityResponseDto } from './dto/auth/link-identity-response.dto';
+import { AUTH_ERROR_CODES } from './constants/auth-error-codes';
 
 @ApiTags('auth')
 @ApiExtraModels(

@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   description: '欢迎来到粉丝创作者平台，发现优质创作内容，支持您喜爱的创作者',
 };
 
-export default function HomePage() {
+export default function HomePage(): JSX.Element {
   return (
     <main className='min-h-screen bg-gradient-to-b from-gray-50 to-white'>
       <div className='container mx-auto px-4 py-16'>

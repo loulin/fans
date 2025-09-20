@@ -149,7 +149,7 @@ docker-compose -f docker-compose.prod.yml up -d
 - **单一职责原则** - 一个文件只包含一个类/组件
 - **ESLint + Prettier** - 自动格式化和代码检查
 - **统一错误处理** - 结构化错误码和响应格式
-- 详细规范: [编码规范文档](./docs/architecture/coding-standards.md)
+- 详细规范: [编码规范文档](./docs/standards/coding-standards.md)
 
 ### 测试策略
 
@@ -180,24 +180,62 @@ docker-compose -f docker-compose.prod.yml up -d
 ### 架构文档
 
 - **[技术栈选择](./docs/architecture/tech-stack.md)** - 技术决策和架构约束
-- **[编码规范](./docs/architecture/coding-standards.md)** - 代码标准和规范
+- **[项目源码树](./docs/architecture/source-tree.md)** - Monorepo 结构与模块划分
 - **[数据库设计](./docs/architecture/database-design.md)** - 数据模型和存储策略
+- **[部署架构](./docs/architecture/deploy.md)** - 部署方案与上线清单
 
 ### 开发指南
 
 - **[后端开发](./docs/guides/backend-development.md)** - NestJS 开发实用指南
-- **[前端开发](./docs/guides/frontend-development.md)** - React + Next.js 开发指南
-- **[部署指南](./docs/guides/deployment-guide.md)** - 本地开发和生产部署
+- **[前端设计规范](./docs/front-end-spec.md)** - 核心流程与设计原则
 
 ### 标准规范
 
-- **[错误码规范](./docs/standards/error-codes.md)** - 统一错误码定义
-- **[API 设计规范](./docs/standards/api-conventions.md)** - RESTful API 标准
-- **[Git 工作流](./docs/standards/git-workflow.md)** - 分支管理和提交规范
+- **[编码约束](./docs/standards/coding-standards.md)** - 代码标准和规范
+- **[错误码定义](./docs/api/error-codes.md)** - 统一错误码和 API 响应格式
+- **[部署清单](./docs/architecture/deploy.md#部署清单)** - 上线前后必查项
 
 ### 其他文档
 
 - [贡献指南](./docs/contributing.md)
+
+## OpenAPI 与前端 SDK 生成
+
+- 生成 OpenAPI JSON（输出到 `apps/api/openapi/openapi.json`）
+  - 本机：`pnpm openapi:json`（默认从 `http://localhost:${API_PORT:-4001}/api/docs-json` 拉取）
+  - Docker 环境：`docker compose exec web bash -lc 'OPENAPI_INPUT=http://api:3001/api/docs-json pnpm -C packages/api-client codegen && pnpm -C packages/api-client build'`
+- 一键生成并构建前端 TypeScript SDK（输出到 `packages/api-client/dist`）
+  - 本机：`pnpm openapi:generate`
+
+前端使用示例（Next.js）：
+
+```ts
+// apps/web 中按需使用
+import { configureApiClient } from '@fans/api-client';
+// 以及具体生成的方法（名称以生成结果为准，如 getUsers、postAuthLogin 等）
+// import { getUsers } from '@fans/api-client';
+
+// 若直接走后端（无代理），使用 '/api/v1'
+configureApiClient({ baseUrl: '/api/v1' });
+
+// 调用接口（示例）
+// const res = await getUsers({});
+```
+
+说明：
+- 代码生成工具：`@hey-api/openapi-ts`（fetch 客户端，轻量、维护活跃）
+- 如果你的前端使用自定义代理（如 `/api/proxy` 统一注入鉴权与刷新），请确保代理不要再次拼接 `/api/v1`，避免路径重复。
+
+### Docker Compose 下的依赖与联调
+
+- 已在 `docker-compose.yml` 中为 `web` 服务挂载了 `./packages -> /app/packages`，确保可直接使用工作空间包 `@fans/api-client`。
+- `apps/web/next.config.js` 已开启 `transpilePackages: ['@fans/api-client']`，无需预构建也可直接引用源码。
+- 推荐步骤：
+  1) `docker compose up -d postgres redis api web`
+  2) 生成 SDK（两种任选其一）：
+     - 宿主机：`pnpm openapi:generate`（先拉规范再生成 SDK）
+     - 容器内：`docker compose exec web bash -lc 'OPENAPI_INPUT=http://api:3001/api/docs-json pnpm -C packages/api-client codegen && pnpm -C packages/api-client build'`
+  3) 在前端中 `import { configureApiClient } from '@fans/api-client'` 后正常调用。
 - [FAQ 常见问题](./docs/faq.md)
 
 ## 🤝 贡献

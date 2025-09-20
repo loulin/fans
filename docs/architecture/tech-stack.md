@@ -80,7 +80,9 @@
 
 更多技术选择的具体实现和详细说明参考：
 
-- **系统设计**: `docs/architecture/system-design.md`
-- **API 标准**: `docs/architecture/api-standards.md`
-- **部署指南**: `docs/guides/deployment-guide.md`
-- **性能优化**: `docs/guides/performance-guide.md`
+- **目录结构与模块边界**: `docs/architecture/source-tree.md`
+- **数据建模细节**: `docs/architecture/database-design.md`
+- **编码规范**: `docs/standards/coding-standards.md`
+- **API 错误响应约定**: `docs/api/error-codes.md`
+- **部署架构**: `docs/architecture/deploy.md`
+- **后端实现指南**: `docs/guides/backend-development.md`

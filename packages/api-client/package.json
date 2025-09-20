@@ -1,0 +1,32 @@
+{
+  "name": "@fans/api-client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Auto-generated TypeScript SDK from API OpenAPI spec",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "module": "dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "require": "./dist/index.js"
+    },
+    "./src/generated/client.gen": {
+      "types": "./src/generated/client.gen.ts",
+      "import": "./src/generated/client.gen.ts",
+      "require": "./dist/generated/client.gen.js"
+    }
+  },
+  "sideEffects": false,
+  "scripts": {
+    "codegen": "pnpm dlx @hey-api/openapi-ts -i ${OPENAPI_INPUT:-../../apps/api/openapi/openapi.json} -o ./src/generated --client @hey-api/client-fetch",
+    "build": "tsc -p tsconfig.json",
+    "clean": "rimraf dist src/generated"
+  },
+  "devDependencies": {
+    "@hey-api/openapi-ts": "^0.83.1",
+    "typescript": "^5.3.3",
+    "rimraf": "^6.0.1"
+  }
+}

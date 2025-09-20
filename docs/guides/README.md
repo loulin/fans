@@ -4,32 +4,27 @@
 
 ## 指南目录
 
-### 🚀 开发指南
+### ✅ 已发布
 
-- **[前端开发](./frontend-development.md)** - React + Next.js 组件开发规范
-- **[后端开发](./backend-development.md)** - NestJS 服务开发规范
-- **[数据库操作](./database-guide.md)** - MikroORM 使用指南
-- **[测试规范](./testing-guide.md)** - 单元测试和集成测试
-- **[部署指南](./deployment-guide.md)** - 本地开发和生产部署
+- **[后端开发](./backend-development.md)** - NestJS 模块化示例与测试策略
+- **[编码规范](../standards/coding-standards.md)** - TypeScript/React/NestJS 约束总览
+- **[API 错误码](../api/error-codes.md)** - 统一错误响应格式
+- **[部署架构](../architecture/deploy.md)** - MVP 与扩展阶段部署方案
+- **[前端设计规范](../front-end-spec.md)** - 设计语言与核心流程（UI/UX）
 
-### 🔧 工具配置
+### 🛠️ 规划中
 
-- **[开发环境设置](./development-setup.md)** - 本地开发环境配置
-- **[代码检查工具](./linting-setup.md)** - ESLint + Prettier 配置
-- **[Git 工作流](./git-workflow.md)** - 分支管理和提交规范
-
-### 📚 专题指南
-
-- **[错误处理](./error-handling.md)** - 统一错误处理机制
-- **[性能优化](./performance-guide.md)** - 前后端性能优化
-- **[安全指南](./security-guide.md)** - 安全最佳实践
+- 前端开发指南（待补充组件约定与数据访问模式）
+- 数据库操作指南（待提炼 MikroORM 最佳实践）
+- 测试规范（待沉淀单元/集成测试基线）
+- 开发环境与工具链配置文档（待汇总）
 
 ## 使用说明
 
-1. **新手入门**: 从 `development-setup.md` 开始
-2. **具体开发**: 参考对应的前端/后端开发指南
-3. **问题排查**: 查看错误处理和调试指南
-4. **代码质量**: 遵循测试规范和代码检查规则
+1. **入门顺序**: 先阅读编码规范 `../standards/coding-standards.md`
+2. **后端开发**: 遵循 `./backend-development.md` 中的模块与测试模式
+3. **API 设计**: 对照 `../api/error-codes.md` 保持错误码一致
+4. **部署与运维**: 发布前确认 `../architecture/deploy.md` 的清单
 
 ## 更新维护
 

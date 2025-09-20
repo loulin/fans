@@ -9,14 +9,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-
-export class RegisterProfileDto {
-  @ApiPropertyOptional({ description: '显示名称', maxLength: 50 })
-  @IsString()
-  @IsOptional()
-  @MaxLength(50)
-  displayName?: string;
-}
+import { RegisterProfileDto } from './register-profile.dto';
 
 export class RegisterDto {
   @ApiProperty({ enum: ['password', 'phone', 'email', 'wechat'] })

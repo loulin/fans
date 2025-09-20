@@ -86,6 +86,7 @@ services:
       - API_BASE_URL=http://api:3001
     volumes:
       - ./apps/web:/app/apps/web
+      - ./packages:/app/packages
     depends_on:
       api:
         condition: service_healthy

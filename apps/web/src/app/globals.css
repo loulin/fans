@@ -120,6 +120,120 @@
   .slide-in {
     @apply animate-slide-in;
   }
+
+  /* 登录页面专用样式 */
+  .login-container {
+    background: linear-gradient(135deg,
+      rgba(59, 130, 246, 0.05) 0%,
+      rgba(255, 255, 255, 0.9) 25%,
+      rgba(255, 255, 255, 0.95) 75%,
+      rgba(107, 114, 128, 0.05) 100%);
+  }
+
+  .login-card {
+    @apply bg-white/95 backdrop-blur-sm rounded-2xl shadow-medium border border-white/20;
+    box-shadow:
+      0 20px 25px -5px rgba(0, 0, 0, 0.1),
+      0 10px 10px -5px rgba(0, 0, 0, 0.04),
+      0 0 0 1px rgba(255, 255, 255, 0.5);
+  }
+
+  .input-focus-ring {
+    @apply focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all duration-200;
+  }
+
+  .button-shine {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .button-shine::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.2),
+      transparent
+    );
+    transition: left 0.5s;
+  }
+
+  .button-shine:hover::before {
+    left: 100%;
+  }
+
+  /* 改进的表单样式 */
+  .form-floating-label {
+    @apply relative;
+  }
+
+  .form-floating-label input:focus + label,
+  .form-floating-label input:not(:placeholder-shown) + label {
+    @apply text-xs text-primary-600 transform -translate-y-6 scale-75;
+  }
+
+  .form-floating-label label {
+    @apply absolute left-3 top-3 text-gray-500 transition-all duration-200 pointer-events-none;
+  }
+
+  /* 脉冲动画增强 */
+  .pulse-gentle {
+    animation: pulseGentle 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  @keyframes pulseGentle {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.8;
+    }
+  }
+
+  /* 呼吸灯效果 */
+  .breathing {
+    animation: breathing 3s ease-in-out infinite;
+  }
+
+  @keyframes breathing {
+    0% {
+      box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4);
+    }
+    50% {
+      box-shadow: 0 0 0 8px rgba(59, 130, 246, 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
+    }
+  }
+
+  /* 错误状态动画 */
+  .shake {
+    animation: shake 0.5s ease-in-out;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-2px); }
+    20%, 40%, 60%, 80% { transform: translateX(2px); }
+  }
+
+  /* 成功状态动画 */
+  .success-bounce {
+    animation: successBounce 0.6s ease-out;
+  }
+
+  @keyframes successBounce {
+    0% { transform: scale(0.3); opacity: 0; }
+    50% { transform: scale(1.05); }
+    70% { transform: scale(0.9); }
+    100% { transform: scale(1); opacity: 1; }
+  }
 }
 
 @layer utilities {

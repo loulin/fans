@@ -1,34 +1,32 @@
 # 标准规范
 
-项目的统一标准和规范定义，确保代码质量和团队协作一致性。
+项目的统一标准和规范定义，确保代码质量和团队协作一致性。此目录聚焦已经落地的标准，以及下一步需要补齐的规范。
 
 ## 标准目录
 
-### 📋 代码标准
+### ✅ 已发布
 
-- **[错误码规范](./error-codes.md)** - 统一的错误码定义和使用规范
-- **[命名规范](./naming-conventions.md)** - 文件、变量、函数命名标准
-- **[API 规范](./api-conventions.md)** - RESTful API 设计和响应格式
+- **[编码约束](./coding-standards.md)** — TypeScript、React、NestJS 的强制性与推荐性规则（命名、类型、安全、Git 提交等）。
+- **[API 错误响应](../api/error-codes.md)** — 统一错误码、响应结构与客户端约定。
+- **[部署架构清单](../architecture/deploy.md#部署清单)** — 上线前/上线后检查项，作为运维流程基线。
 
-### 🔄 流程标准
+### 🛠️ 规划中
 
-- **[Git 工作流](./git-workflow.md)** - 分支管理、提交和代码审查流程
-- **[代码审查](./code-review.md)** - 代码审查清单和标准
-- **[发布流程](./release-process.md)** - 版本发布和部署流程
+- `git-workflow.md` — 补充分支策略、代码审查要求（参考 README 中的流程约定）。
+- `code-review.md` — 明确审查清单与通过标准。
+- `documentation-templates.md` — 汇总 PRD/故事/架构文档模板与维护流程。
+- `comment-standards.md` — 代码注释、Docstring 的格式要求。
 
-### 📝 文档标准
-
-- **[文档模板](./documentation-templates.md)** - 统一的文档格式和模板
-- **[注释规范](./comment-standards.md)** - 代码注释和文档字符串规范
+> 待补充文档在落地之前保持占位提示，避免导航出现 404。
 
 ## 标准遵循
 
-1. **强制性标准**: 错误码、API 格式、Git 提交格式
-2. **推荐性标准**: 命名风格、注释规范
-3. **工具检查**: 通过 ESLint、Prettier、Git hooks 自动检查
+1. **强制性标准**：编码约束、错误码格式、Conventional Commits。
+2. **推荐性标准**：命名风格、注释规范、部署清单中非阻断项。
+3. **工具检查**：通过 ESLint、Prettier、lint-staged、CI Pipeline 自动执行。
 
 ## 标准更新
 
-- 标准基于项目实际需求制定
-- 定期评估和优化现有标准
-- 新标准通过团队讨论后正式采用
+- 标准基于项目实际需求制定，变更需在 PR 中明确标注。
+- 每次迭代回顾时检查规范执行情况，必要时补充示例。
+- 当新增标准文档时，请同步更新本目录和相关索引（如 `docs/architecture/index.md`、团队 README）。

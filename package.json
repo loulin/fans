@@ -23,7 +23,10 @@
     "docker:clean": "docker-compose down -v --remove-orphans",
     "bmad:refresh": "bmad-method install -f -i codex",
     "bmad:list": "bmad-method list:agents",
-    "bmad:validate": "bmad-method validate"
+    "bmad:validate": "bmad-method validate",
+    "openapi:json": "bash -lc 'mkdir -p apps/api/openapi && curl -fsSLo apps/api/openapi/openapi.json ${OPENAPI_URL:-http://localhost:${API_PORT:-4001}/api/docs-json}'",
+    "openapi:client": "pnpm -C packages/api-client codegen && pnpm -C packages/api-client build",
+    "openapi:generate": "pnpm openapi:json && pnpm openapi:client"
   },
   "devDependencies": {
     "@commitlint/cli": "^19.8.1",
