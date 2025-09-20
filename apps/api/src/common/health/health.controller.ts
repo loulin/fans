@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Headers } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { HealthCheckService } from './health-check.service';
 
@@ -40,5 +40,22 @@ export class HealthController {
   @ApiResponse({ status: 200, description: '系统性能指标' })
   async getMetrics() {
     return this.healthCheckService.getPerformanceMetrics();
+  }
+
+  @Get('time')
+  @ApiOperation({ summary: '服务器时间与时钟偏差' })
+  @ApiResponse({ status: 200, description: '返回服务器时间信息，供客户端计算时钟偏差' })
+  async getServerTime(@Headers('x-client-epoch-ms') clientEpoch?: string) {
+    const serverEpoch = Date.now();
+    const clientEpochNum = clientEpoch ? parseInt(clientEpoch, 10) : undefined;
+    const clockSkewMs =
+      typeof clientEpochNum === 'number' && !isNaN(clientEpochNum)
+        ? serverEpoch - clientEpochNum
+        : null;
+    return {
+      serverTime: new Date(serverEpoch).toISOString(),
+      epochMs: serverEpoch,
+      clockSkewMs,
+    };
   }
 }

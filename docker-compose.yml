@@ -36,13 +36,16 @@ services:
   api:
     build:
       context: .
-      dockerfile: ./apps/api/Dockerfile.dev
+      dockerfile: ./apps/api/Dockerfile
+      target: dev
     restart: unless-stopped
     ports:
       - '${API_PORT:-4001}:3001'
     environment:
       - NODE_ENV=development
       - PORT=3001
+      - CHOKIDAR_USEPOLLING=true
+      - WATCHPACK_POLLING=true
       - DATABASE_HOST=postgres
       - DATABASE_PORT=5432
       - DATABASE_USERNAME=postgres
@@ -61,7 +64,7 @@ services:
       redis:
         condition: service_healthy
     healthcheck:
-      test: ['CMD', 'curl', '-f', 'http://localhost:3001/api/v1/health']
+      test: ['CMD', 'curl', '-f', 'http://localhost:3001/health']
       interval: 30s
       timeout: 10s
       retries: 3
@@ -70,12 +73,15 @@ services:
   web:
     build:
       context: .
-      dockerfile: ./apps/web/Dockerfile.dev
+      dockerfile: ./apps/web/Dockerfile
+      target: dev
     restart: unless-stopped
     ports:
       - '${WEB_PORT:-4000}:3000'
     environment:
       - NODE_ENV=development
+      - CHOKIDAR_USEPOLLING=true
+      - WATCHPACK_POLLING=true
       - NEXT_PUBLIC_API_BASE_URL=http://localhost:${API_PORT:-4001}
       - API_BASE_URL=http://api:3001
     volumes:
@@ -84,7 +90,7 @@ services:
       api:
         condition: service_healthy
     healthcheck:
-      test: ['CMD', 'curl', '-f', 'http://localhost:3000']
+      test: ['CMD', 'curl', '-f', 'http://localhost:3000/health']
       interval: 30s
       timeout: 10s
       retries: 3

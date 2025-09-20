@@ -8,7 +8,7 @@ export class AppService {
   getApiInfo() {
     return {
       name: '粉丝创作者平台 API',
-      description: '粉丝创作者服务平台后端API服务',
+      description: '粉丝创作者服务平台后端API服务（Dev Watch 测试）',
       version: '1.0.0',
       environment: this.configService.get('NODE_ENV', 'development'),
       timestamp: new Date().toISOString(),

@@ -2,7 +2,6 @@ import { ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 import { IsOptional, IsEnum, IsString, MaxLength, IsObject, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 import { CreateUserDto } from './create-user.dto';
-import { UserStatus, VerificationStatus } from '../entities/user.entity';
 
 class UpdateUserProfileDto {
   @ApiPropertyOptional({ description: '用户头像URL', maxLength: 500 })
@@ -63,23 +62,11 @@ class UpdateUserProfileDto {
 export class UpdateUserDto extends PartialType(CreateUserDto) {
   @ApiPropertyOptional({
     description: '用户状态',
-    enum: ['active', 'inactive', 'suspended'],
+    enum: ['active', 'suspended', 'deleted'],
   })
   @IsOptional()
-  @IsEnum(['active', 'inactive', 'suspended'], {
-    message: '用户状态只能是 active, inactive 或 suspended',
-  })
-  status?: UserStatus;
-
-  @ApiPropertyOptional({
-    description: '验证状态',
-    enum: ['unverified', 'email_verified', 'fully_verified'],
-  })
-  @IsOptional()
-  @IsEnum(['unverified', 'email_verified', 'fully_verified'], {
-    message: '验证状态只能是 unverified, email_verified 或 fully_verified',
-  })
-  verificationStatus?: VerificationStatus;
+  @IsEnum(['active', 'suspended', 'deleted'])
+  status?: 'active' | 'suspended' | 'deleted';
 
   @ApiPropertyOptional({
     description: '用户资料信息',

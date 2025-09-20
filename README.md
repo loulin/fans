@@ -145,10 +145,11 @@ docker-compose -f docker-compose.prod.yml up -d
 
 ### 代码规范
 
-- 使用 TypeScript 进行类型检查
-- 遵循 ESLint 规则
-- 使用 Prettier 格式化代码
-- 提交前运行 `pnpm run lint` 和 `pnpm run type-check`
+- **TypeScript 严格模式** - 禁用 any，类型安全
+- **单一职责原则** - 一个文件只包含一个类/组件
+- **ESLint + Prettier** - 自动格式化和代码检查
+- **统一错误处理** - 结构化错误码和响应格式
+- 详细规范: [编码规范文档](./docs/architecture/coding-standards.md)
 
 ### 测试策略
 
@@ -176,10 +177,28 @@ docker-compose -f docker-compose.prod.yml up -d
 
 ## 📚 文档
 
-- [API 文档](./docs/api.md)
-- [数据库设计](./docs/database.md)
-- [部署指南](./docs/deployment.md)
+### 架构文档
+
+- **[技术栈选择](./docs/architecture/tech-stack.md)** - 技术决策和架构约束
+- **[编码规范](./docs/architecture/coding-standards.md)** - 代码标准和规范
+- **[数据库设计](./docs/architecture/database-design.md)** - 数据模型和存储策略
+
+### 开发指南
+
+- **[后端开发](./docs/guides/backend-development.md)** - NestJS 开发实用指南
+- **[前端开发](./docs/guides/frontend-development.md)** - React + Next.js 开发指南
+- **[部署指南](./docs/guides/deployment-guide.md)** - 本地开发和生产部署
+
+### 标准规范
+
+- **[错误码规范](./docs/standards/error-codes.md)** - 统一错误码定义
+- **[API 设计规范](./docs/standards/api-conventions.md)** - RESTful API 标准
+- **[Git 工作流](./docs/standards/git-workflow.md)** - 分支管理和提交规范
+
+### 其他文档
+
 - [贡献指南](./docs/contributing.md)
+- [FAQ 常见问题](./docs/faq.md)
 
 ## 🤝 贡献
 

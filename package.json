@@ -20,7 +20,10 @@
     "docker:down": "docker-compose down",
     "docker:logs": "docker-compose logs -f",
     "docker:build": "docker-compose build",
-    "docker:clean": "docker-compose down -v --remove-orphans"
+    "docker:clean": "docker-compose down -v --remove-orphans",
+    "bmad:refresh": "bmad-method install -f -i codex",
+    "bmad:list": "bmad-method list:agents",
+    "bmad:validate": "bmad-method validate"
   },
   "devDependencies": {
     "@commitlint/cli": "^19.8.1",

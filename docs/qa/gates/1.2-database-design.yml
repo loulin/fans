@@ -1,89 +1,68 @@
-# Quality Gate Decision - Story 1.2: Database Design & Initialization
+# Quality Gate Decision for Story 1.2: 身份与认证架构（数据库与后端接口）
+
 schema: 1
 story: '1.2'
-story_title: '数据库设计与初始化'
-gate: 'FAIL'
-status_reason: 'Critical architecture deviation: TypeORM used instead of specified MikroORM 5.x+, requires migration to meet story requirements'
+story_title: '身份与认证架构（数据库与后端接口）'
+gate: 'CONCERNS'
+status_reason: '核心认证功能完整实现，但存在单元测试缺失和OpenAPI文档不完整的问题'
 reviewer: 'Quinn (Test Architect)'
-updated: '2025-09-05T23:45:00Z'
+updated: '2025-09-19T08:00:00Z'
 
-# No waiver needed for PASS
 waiver: { active: false }
 
-# Critical architecture issue identified
 top_issues:
-  - id: 'ARCH-001'
-    severity: high
-    finding: 'TypeORM implemented instead of specified MikroORM 5.x+'
-    suggested_action: 'Migrate from TypeORM to MikroORM to meet story architecture requirements'
-    refs:
-      [
-        'apps/api/package.json:61',
-        'apps/api/src/database/*',
-        'apps/api/src/modules/users/entities/*',
-      ]
+  - id: 'TEST-001'
+    severity: medium
+    finding: '缺少单元测试覆盖，特别是密码校验、刷新令牌轮换、撤销逻辑等关键功能'
+    suggested_action: '为AuthService的核心方法添加单元测试'
+  - id: 'DOC-001'
+    severity: medium
+    finding: 'OpenAPI文档不完整，缺少错误码响应模型对齐和示例'
+    suggested_action: '完善API文档，添加错误码表和响应示例'
+  - id: 'TEST-002'
+    severity: low
+    finding: '缺少适配器stub的集成测试（短信与微信开发态实现）'
+    suggested_action: '为provider适配器添加集成测试'
 
-# Quality metrics
-quality_score: 60 # High technical quality but critical architecture deviation
-expires: '2025-09-19T23:45:00Z' # 2 weeks gate validity
+risk_summary:
+  totals: { critical: 0, high: 0, medium: 2, low: 1 }
+  recommendations:
+    must_fix: []
+    monitor: ['单元测试覆盖率', 'API文档完整性']
 
-# Evidence of comprehensive review
+# 质量评估详情
+quality_score: 75
+expires: '2025-10-03T00:00:00Z'
+
 evidence:
-  tests_reviewed: 12 # Health checks, monitoring, integration points
-  risks_identified: 0 # No significant risks found
+  tests_reviewed: 1 # 仅有1个E2E测试
+  risks_identified: 3
   trace:
-    ac_covered: [1, 2, 3, 4, 5, 6] # All acceptance criteria fully covered
-    ac_gaps: [] # No gaps in implementation
+    ac_covered: [1, 2, 3, 4] # 数据模型、登录接口、安全风控、可观测性都有基本实现
+    ac_gaps: [5] # 兼容性与可扩展测试不完整
 
-# NFR assessment results
 nfr_validation:
   security:
     status: PASS
-    notes: 'Excellent password security, token management, data protection, and role-based access control'
+    notes: 'Argon2id密码哈希、频控、失败锁定、审计日志均已实现'
   performance:
     status: PASS
-    notes: 'Optimized indexing, connection pooling, modern Redis implementation, comprehensive monitoring'
+    notes: 'Redis缓存、合理的索引设计'
   reliability:
     status: PASS
-    notes: 'Robust error handling, health checks, backup systems, automated recovery procedures'
+    notes: '错误处理完善，刷新令牌轮换机制正确'
   maintainability:
-    status: PASS
-    notes: 'Clean TypeScript architecture, proper separation of concerns, extensive documentation'
+    status: CONCERNS
+    notes: '缺少单元测试影响维护性'
 
-# Technical excellence highlights
-technical_highlights:
-  - 'Proactive modernization from deprecated cache-manager-redis-yet to keyv'
-  - 'Comprehensive monitoring and health check infrastructure'
-  - 'Production-ready security measures throughout the stack'
-  - 'Strategic database optimization with proper indexing'
-  - 'Enterprise-grade backup and recovery system'
-
-# Future enhancement opportunities (not blocking)
 recommendations:
+  immediate:
+    - action: '为AuthService核心方法添加单元测试'
+      refs: ['apps/api/src/modules/auth/auth.service.ts']
+    - action: '完善OpenAPI文档，添加错误码表和响应示例'
+      refs: ['apps/api/src/modules/auth/auth.controller.ts']
   future:
-    - action: 'Consider adding database query performance testing'
-      refs: ['monitoring system could include query performance benchmarks']
-    - action: 'Evaluate connection pool metrics collection'
-      refs: ['database health checks could expose more detailed pool statistics']
-
-# Architecture assessment
-architecture_review:
-  patterns_used:
-    - 'Repository pattern with TypeORM'
-    - 'Dependency injection with NestJS'
-    - 'Configuration management with environment-specific configs'
-    - 'Health check pattern for monitoring'
-  compliance: 'EXCELLENT'
-  scalability: 'PRODUCTION_READY'
-  maintainability: 'HIGH'
-
-# Final assessment summary
-assessment_summary: |
-  This database design implementation represents exceptional software engineering practices.
-  The team demonstrated proactive technical leadership by modernizing the Redis implementation
-  before QA review, comprehensive security measures, production-ready monitoring, and
-  thorough documentation. All acceptance criteria are not just met but exceeded.
-
-  The codebase follows enterprise-grade patterns with proper error handling, security
-  measures, performance optimization, and maintainability. The implementation is
-  ready for production deployment.
+    - action: '添加适配器stub的集成测试'
+      refs: ['apps/api/src/modules/auth/providers/']
+    - action: '考虑添加健康检查的详细指标监控'
+      refs: ['apps/api/src/common/health/']
