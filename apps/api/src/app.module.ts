@@ -22,6 +22,7 @@ import { ProjectsModule } from './modules/projects/projects.module';
 import { OrdersModule } from './modules/orders/orders.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { HealthModule } from './common/health/health.module';
+import { RolesModule } from './modules/roles/roles.module';
 
 @Module({
   imports: [
@@ -63,6 +64,7 @@ import { HealthModule } from './common/health/health.module';
     ProjectsModule,
     OrdersModule,
     PaymentsModule,
+    RolesModule,
     HealthModule,
   ],
   controllers: [AppController],

@@ -1,5 +1,7 @@
 import type { UserInfoDto, ApiError } from '@fans/api-client';
 
+import { notifyForbiddenAccess, notifySessionRotated } from '../session-events';
+
 const parseJsonSafely = async (response: Response): Promise<unknown> => {
   try {
     return await response.json();
@@ -22,22 +24,37 @@ const buildNetworkError = (message: string, details?: ApiError['details']): ApiE
 export async function getCurrentUser(): Promise<{
   user: UserInfoDto | null;
   error: ApiError | null;
+  sessionRotated: boolean;
+  status?: number;
 }> {
   try {
+    let sessionRotated = false;
     // 首先尝试刷新会话以确保token是有效的
     const refreshResponse = await fetch('/api/session/refresh', {
       method: 'POST',
       credentials: 'include',
     });
 
+    if (refreshResponse.headers.get('x-session-rotated') === 'true') {
+      notifySessionRotated();
+      sessionRotated = true;
+    }
+
     if (!refreshResponse.ok) {
       if (refreshResponse.status === 401) {
-        return { user: null, error: { code: 'UNAUTHORIZED', message: '用户未登录或会话已过期' } };
+        return {
+          user: null,
+          error: { code: 'UNAUTHORIZED', message: '用户未登录或会话已过期' },
+          sessionRotated,
+          status: refreshResponse.status,
+        };
       }
       const errorData = (await parseJsonSafely(refreshResponse)) as ApiError['details'];
       return {
         user: null,
         error: buildNetworkError('网络请求失败', errorData),
+        sessionRotated,
+        status: refreshResponse.status,
       };
     }
 
@@ -48,51 +65,77 @@ export async function getCurrentUser(): Promise<{
       credentials: 'include',
     });
 
+    if (userResponse.headers.get('x-session-rotated') === 'true') {
+      notifySessionRotated();
+      sessionRotated = true;
+    }
+
     if (!userResponse.ok) {
       if (userResponse.status === 401) {
-        return { user: null, error: { code: 'UNAUTHORIZED', message: '用户未登录或会话已过期' } };
+        return {
+          user: null,
+          error: { code: 'UNAUTHORIZED', message: '用户未登录或会话已过期' },
+          sessionRotated,
+          status: userResponse.status,
+        };
+      }
+      if (userResponse.status === 403) {
+        notifyForbiddenAccess();
       }
       const errorData = (await parseJsonSafely(userResponse)) as ApiError['details'];
       return {
         user: null,
         error: buildNetworkError('无法获取用户信息', errorData),
+        sessionRotated,
+        status: userResponse.status,
       };
     }
 
     const userPayload = await parseJsonSafely(userResponse);
-    const rawUserId =
-      typeof userPayload === 'object' && userPayload !== null && 'userId' in userPayload
-        ? (userPayload as Record<string, unknown>).userId
-        : undefined;
-    const userId = typeof rawUserId === 'number' ? rawUserId : Number(rawUserId);
 
-    if (Number.isInteger(userId)) {
-      const displayName =
-        typeof userPayload === 'object' &&
-        userPayload !== null &&
-        'displayName' in userPayload &&
-        typeof (userPayload as Record<string, unknown>).displayName === 'string'
-          ? ((userPayload as Record<string, unknown>).displayName as string)
-          : `用户 ${userId}`;
-      // 返回基本用户信息，具体信息需要后端支持
-      const basicUser: UserInfoDto = {
-        id: userId,
-        status: 'active' as const,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        profile: {
-          displayName,
-        },
+    if (
+      typeof userPayload === 'object' &&
+      userPayload !== null &&
+      'id' in userPayload &&
+      typeof (userPayload as Record<string, unknown>).id === 'number'
+    ) {
+      const source = userPayload as {
+        id: number;
+        status?: string;
+        createdAt?: string;
+        updatedAt?: string;
+        profile?: UserInfoDto['profile'];
+        roles?: string[];
       };
 
-      return { user: basicUser, error: null };
+      const user: UserInfoDto = {
+        id: source.id,
+        status: (source.status as UserInfoDto['status']) ?? 'active',
+        createdAt: source.createdAt ?? new Date().toISOString(),
+        updatedAt: source.updatedAt ?? new Date().toISOString(),
+        profile: source.profile,
+        roles: source.roles,
+      };
+
+      return {
+        user,
+        error: null,
+        sessionRotated,
+        status: userResponse.status,
+      };
     }
 
-    return { user: null, error: { code: 'INVALID_RESPONSE', message: '无效的响应数据' } };
+    return {
+      user: null,
+      error: { code: 'INVALID_RESPONSE', message: '无效的响应数据' },
+      sessionRotated,
+      status: userResponse.status,
+    };
   } catch {
     return {
       user: null,
       error: buildNetworkError('网络连接失败'),
+      sessionRotated: false,
     };
   }
 }

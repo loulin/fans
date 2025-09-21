@@ -11,12 +11,20 @@ import { UserRoleEntity } from '../users/entities/user-role.entity';
 import { RefreshToken } from '../users/entities/refresh-token.entity';
 import { AuditLog } from '../users/entities/audit-log.entity';
 import { JwtStrategy } from './strategies/jwt.strategy';
+import { CreatorProfile } from '../users/entities/creator-profile.entity';
 
 @Module({
   imports: [
     ConfigModule,
     PassportModule.register({ defaultStrategy: 'jwt' }),
-    MikroOrmModule.forFeature([User, AuthIdentity, UserRoleEntity, RefreshToken, AuditLog]),
+    MikroOrmModule.forFeature([
+      User,
+      AuthIdentity,
+      UserRoleEntity,
+      RefreshToken,
+      AuditLog,
+      CreatorProfile,
+    ]),
     JwtModule.registerAsync({
       imports: [ConfigModule],
       useFactory: async (cfg: ConfigService) => ({

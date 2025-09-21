@@ -10,6 +10,7 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { RegisterProfileDto } from './register-profile.dto';
+import { REGISTRABLE_ROLES, type RegistrableRole } from '../../users/user-roles.constant';
 
 export class RegisterDto {
   @ApiProperty({ enum: ['password', 'phone', 'email', 'wechat'] })
@@ -20,6 +21,11 @@ export class RegisterDto {
   @IsString()
   @MaxLength(255)
   identifier!: string;
+
+  @ApiProperty({ description: '注册角色', enum: REGISTRABLE_ROLES })
+  @IsString()
+  @IsIn(REGISTRABLE_ROLES)
+  role!: RegistrableRole;
 
   @ApiPropertyOptional({ description: '密码或验证码/临时票据' })
   @IsString()

@@ -1,25 +1,51 @@
 import { NextResponse } from 'next/server';
 
-import { getAccessTokenFromCookie } from '@/lib/auth/cookies';
-import { decodeJwtSub } from '@/lib/jwt';
+import { getAccessTokenFromCookie, apiBase } from '@/lib/auth/cookies';
 
 export async function GET(): Promise<NextResponse> {
   const at = await getAccessTokenFromCookie();
 
   if (!at) {
-    return NextResponse.json({ error: 'No access token' }, { status: 401 });
+    return NextResponse.json({ code: 'UNAUTHORIZED', message: 'No access token' }, { status: 401 });
   }
 
-  const userId = decodeJwtSub(at);
+  try {
+    const response = await fetch(`${apiBase()}/api/v1/users/me`, {
+      headers: {
+        Authorization: `Bearer ${at}`,
+      },
+      cache: 'no-store',
+    });
 
-  if (!userId) {
-    return NextResponse.json({ error: 'Invalid access token' }, { status: 401 });
+    if (!response.ok) {
+      const errorBody = await response.json().catch(() => null);
+      const nextResponse = NextResponse.json(
+        errorBody ?? { code: 'UNKNOWN_ERROR', message: 'Failed to fetch user' },
+        {
+          status: response.status,
+        },
+      );
+      const rotated = response.headers.get('x-session-rotated');
+      if (rotated) {
+        nextResponse.headers.set('x-session-rotated', rotated);
+      }
+      return nextResponse;
+    }
+
+    const payload = await response.json();
+    const nextResponse = NextResponse.json(payload, { status: response.status });
+    const rotated = response.headers.get('x-session-rotated');
+    if (rotated) {
+      nextResponse.headers.set('x-session-rotated', rotated);
+    }
+    return nextResponse;
+  } catch (error) {
+    return NextResponse.json(
+      {
+        code: 'NETWORK_ERROR',
+        message: error instanceof Error ? error.message : 'Failed to fetch current user',
+      },
+      { status: 500 },
+    );
   }
-
-  // 返回基本用户信息
-  // 未来这里可以调用后端API获取完整的用户资料
-  return NextResponse.json({
-    userId,
-    displayName: `用户 ${userId}`, // 暂时使用默认显示名称
-  });
 }

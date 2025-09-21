@@ -1,9 +1,10 @@
 'use client';
 
 import type { UserInfoDto, ApiError } from '@fans/api-client';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 
 import { getCurrentUser, logoutUser } from '../api/user';
+import { subscribeSessionEvents } from '../session-events';
 
 interface UseUserResult {
   user: UserInfoDto | null;
@@ -12,6 +13,10 @@ interface UseUserResult {
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
   isAuthenticated: boolean;
+  roles: string[];
+  hasRole: (role: string) => boolean;
+  sessionNotice: boolean;
+  acknowledgeSessionNotice: () => void;
 }
 
 const createUnknownError = (message: string): ApiError => ({
@@ -23,6 +28,7 @@ export function useUser(): UseUserResult {
   const [user, setUser] = useState<UserInfoDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<ApiError | null>(null);
+  const [sessionNotice, setSessionNotice] = useState(false);
 
   const fetchUser = useCallback(async (): Promise<void> => {
     setLoading(true);
@@ -32,6 +38,9 @@ export function useUser(): UseUserResult {
       const result = await getCurrentUser();
       setUser(result.user);
       setError(result.error);
+      if (result.sessionRotated) {
+        setSessionNotice(true);
+      }
     } catch {
       setError(createUnknownError('获取用户信息时发生未知错误'));
       setUser(null);
@@ -72,6 +81,23 @@ export function useUser(): UseUserResult {
     });
   }, [fetchUser]);
 
+  useEffect(() => {
+    const unsubscribe = subscribeSessionEvents(() => {
+      setSessionNotice(true);
+      fetchUser().catch(() => {
+        // fetchUser already handles error state
+      });
+    });
+    return unsubscribe;
+  }, [fetchUser]);
+
+  const roles = useMemo(() => user?.roles ?? [], [user?.roles]);
+  const hasRole = useCallback((role: string) => roles.includes(role), [roles]);
+
+  const acknowledgeSessionNotice = useCallback(() => {
+    setSessionNotice(false);
+  }, []);
+
   return {
     user,
     loading,
@@ -79,5 +105,9 @@ export function useUser(): UseUserResult {
     logout,
     refresh,
     isAuthenticated: !!user && !error,
+    roles,
+    hasRole,
+    sessionNotice,
+    acknowledgeSessionNotice,
   };
 }

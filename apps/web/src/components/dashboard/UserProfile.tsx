@@ -5,9 +5,17 @@ import type { UserInfoDto } from '@fans/api-client';
 interface UserProfileProps {
   user: UserInfoDto;
   onRefresh?: () => void;
+  roles?: string[];
 }
 
-export function UserProfile({ user, onRefresh }: UserProfileProps) {
+const roleLabels: Record<string, string> = {
+  creator: '创作者',
+  fan: '粉丝',
+  admin: '管理员',
+  ops: '运营',
+};
+
+export function UserProfile({ user, onRefresh, roles = [] }: UserProfileProps) {
   const displayName = user.profile?.displayName || `用户 ${user.id}`;
   const avatarUrl = user.profile?.avatarUrl;
   const bio = user.profile?.bio;
@@ -107,6 +115,18 @@ export function UserProfile({ user, onRefresh }: UserProfileProps) {
             >
               {getStatusText(user.status)}
             </span>
+            {roles.length > 0 && (
+              <div className='flex flex-wrap items-center gap-1'>
+                {roles.map((role) => (
+                  <span
+                    key={role}
+                    className='inline-flex items-center rounded-full bg-primary-100 px-2 py-0.5 text-xs font-medium text-primary-700'
+                  >
+                    {roleLabels[role] ?? role}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className='space-y-2 text-sm text-gray-600'>

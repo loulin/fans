@@ -8,7 +8,7 @@ export class AuditLog {
   @PrimaryKey()
   id!: number;
 
-  @ManyToOne(() => User, { nullable: true, onDelete: 'set null', fieldName: 'actor_user_id' })
+  @ManyToOne(() => User, { nullable: true, deleteRule: 'set null', fieldName: 'actor_user_id' })
   actor?: User | null;
 
   @Property({ length: 100 })

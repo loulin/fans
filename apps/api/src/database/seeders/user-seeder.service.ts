@@ -16,6 +16,7 @@ export class UserSeederService {
     this.em.persist(admin);
     await this.em.flush();
     this.em.persist(this.em.create(UserRoleEntity, { user: admin, role: 'admin' }));
+    this.em.persist(this.em.create(UserRoleEntity, { user: admin, role: 'fan' }));
     const adminHash = await argon2.hash('Admin123!@#', { type: argon2.argon2id });
     this.em.persist(
       this.em.create(AuthIdentity, {

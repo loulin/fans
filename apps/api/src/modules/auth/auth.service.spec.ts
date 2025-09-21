@@ -63,6 +63,7 @@ describe('AuthService', () => {
           provide: EntityManager,
           useValue: {
             findOne: jest.fn(),
+            find: jest.fn(),
             create: jest.fn(),
             persist: jest.fn(),
             flush: jest.fn(),
@@ -96,6 +97,7 @@ describe('AuthService', () => {
     service = module.get<AuthService>(AuthService);
     servicePrivate = service as any;
     entityManager = module.get(EntityManager);
+    entityManager.find.mockResolvedValue([]);
     jwtService = module.get(JwtService);
     configService = module.get(ConfigService);
     redisService = module.get(RedisService);
@@ -242,7 +244,7 @@ describe('AuthService', () => {
       const credential = 'password123!';
       const profile = { displayName: 'Test User' };
 
-      const result = await service.register(provider, identifier, credential, profile);
+      const result = await service.register(provider, identifier, credential, profile, 'fan');
 
       expect(entityManager.findOne).toHaveBeenCalledWith(AuthIdentity, {
         provider,
@@ -253,27 +255,34 @@ describe('AuthService', () => {
         user: expect.any(Object),
         role: 'fan',
       });
-      expect(result).toEqual({ userId: expect.any(Number) });
+      expect(result.userId).toEqual(expect.any(Number));
+      expect(result.roles).toEqual(['fan']);
     });
 
     it('should throw ConflictException for existing identity', async () => {
       entityManager.findOne.mockResolvedValue(mockAuthIdentity);
 
       await expect(
-        service.register('password', 'test@example.com', 'password123!'),
+        service.register('password', 'test@example.com', 'password123!', undefined, 'fan'),
       ).rejects.toThrow(ConflictException);
     });
 
     it('should throw BadRequestException for missing password', async () => {
-      await expect(service.register('password', 'test@example.com')).rejects.toThrow(
-        BadRequestException,
-      );
+      await expect(
+        service.register('password', 'test@example.com', undefined, undefined, 'fan'),
+      ).rejects.toThrow(BadRequestException);
     });
 
     it('should register with non-password provider without credential', async () => {
-      const result = await service.register('wechat', 'wx123', undefined, {
-        displayName: 'WeChat User',
-      });
+      const result = await service.register(
+        'wechat',
+        'wx123',
+        undefined,
+        {
+          displayName: 'WeChat User',
+        },
+        'fan',
+      );
 
       expect(entityManager.create).toHaveBeenCalledWith(AuthIdentity, {
         user: expect.any(Object),
@@ -283,7 +292,30 @@ describe('AuthService', () => {
         verified: true, // non-password providers are pre-verified
         metadata: { primary: true },
       });
-      expect(result).toEqual({ userId: expect.any(Number) });
+      expect(result.userId).toEqual(expect.any(Number));
+      expect(result.roles).toEqual(['fan']);
+    });
+
+    it('assigns creator role and fan role when registering creator', async () => {
+      const result = await service.register(
+        'password',
+        'creator@example.com',
+        'Password123!',
+        { displayName: 'Creator' },
+        'creator',
+      );
+
+      const roleCalls = entityManager.create.mock.calls.filter(
+        ([entity]) => entity === UserRoleEntity,
+      );
+
+      expect(roleCalls).toEqual(
+        expect.arrayContaining([
+          [UserRoleEntity, { user: expect.any(Object), role: 'fan' }],
+          [UserRoleEntity, { user: expect.any(Object), role: 'creator' }],
+        ]),
+      );
+      expect(result.roles).toEqual(expect.arrayContaining(['fan', 'creator']));
     });
   });
 

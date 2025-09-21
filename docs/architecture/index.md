@@ -155,6 +155,7 @@ graph TB
 
 - JWT Token 无状态认证 + 刷新令牌
 - RBAC 基于角色的权限控制
+- 角色变更触发会话旋转：撤销 refresh token、推送 `roles.updated` 事件
 - 支付回调验签和订单幂等性
 - 资金流转全链路审计
 

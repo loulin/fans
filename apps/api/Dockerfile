@@ -6,6 +6,7 @@ WORKDIR /app
 ENV HUSKY=0 \
     NODE_ENV=production \
     PNPM_HOME=/root/.local/share/pnpm \
+    PNPM_NODE_LINKER=isolated \
     PATH=/root/.local/share/pnpm:$PATH
 RUN apk add --no-cache curl bash python3 make g++ && corepack enable && corepack prepare pnpm@8.9.0 --activate
 
@@ -45,5 +46,6 @@ ENV NODE_ENV=development \
     WATCHPACK_POLLING=true
 # 把源代码放进镜像，实际运行时会被 volume 覆盖，确保首次也能启动
 COPY . .
+RUN chmod +x ./apps/api/docker-entrypoint.sh
 EXPOSE 3001
-CMD ["sh", "-c", "pnpm -C apps/api dev"]
+CMD ["./apps/api/docker-entrypoint.sh"]

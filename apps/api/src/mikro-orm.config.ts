@@ -87,12 +87,6 @@ export default defineConfig({
   // Register extensions
   extensions: [Migrator, SeedManager],
 
-  // Caching
-  cache: {
-    enabled: process.env.NODE_ENV === 'production',
-    pretty: process.env.NODE_ENV === 'development',
-  },
-
   // Schema generator settings
   schemaGenerator: {
     disableForeignKeys: false,

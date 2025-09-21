@@ -18,6 +18,12 @@ import { UserRoleEntity } from '../users/entities/user-role.entity';
 import { RefreshToken } from '../users/entities/refresh-token.entity';
 import { AuditLog } from '../users/entities/audit-log.entity';
 import { RedisService } from '../../common/redis/redis.service';
+import { CreatorProfile } from '../users/entities/creator-profile.entity';
+import {
+  REGISTRABLE_ROLES,
+  type RegistrableRole,
+  isRegistrableRole,
+} from '../users/user-roles.constant';
 
 export type Provider = 'password' | 'phone' | 'email' | 'wechat';
 
@@ -113,8 +119,9 @@ export class AuthService {
   async register(
     provider: Provider,
     identifier: string,
-    credential?: string,
-    profile?: Record<string, any>,
+    credential: string | undefined,
+    profile: Record<string, any> | undefined,
+    role: RegistrableRole,
     _ip?: string,
   ) {
     const norm = this.normalizeIdentifier(provider, identifier);
@@ -126,13 +133,39 @@ export class AuthService {
       });
     }
 
+    if (!isRegistrableRole(role)) {
+      throw new BadRequestException({
+        code: 'VALIDATION_FAILED',
+        message: 'Invalid registration role',
+        details: { role, allowed: REGISTRABLE_ROLES },
+      });
+    }
+
     // create user
     const user = this.em.create(User, { profile });
     this.em.persist(user);
     await this.em.flush();
 
-    // default role fan
-    this.em.persist(this.em.create(UserRoleEntity, { user, role: 'fan' }));
+    // assign base roles (always include fan, plus requested role if different)
+    const rolesToAssign = new Set<RegistrableRole>(['fan']);
+    rolesToAssign.add(role);
+    for (const roleName of rolesToAssign) {
+      this.em.persist(this.em.create(UserRoleEntity, { user, role: roleName }));
+    }
+
+    if (role === 'creator') {
+      const creatorProfile = this.em.create(CreatorProfile, {
+        user,
+        status: 'draft',
+        bio: profile?.bio ?? undefined,
+        categories: Array.isArray(profile?.categories)
+          ? (profile.categories as string[])
+          : undefined,
+        portfolio: profile?.portfolio,
+        socialLinks: profile?.socialLinks,
+      });
+      this.em.persist(creatorProfile);
+    }
 
     // create identity
     let secretHash: string | undefined;
@@ -156,7 +189,8 @@ export class AuthService {
 
     await this.log(user, 'auth.register', { provider, identifier: norm });
 
-    return { userId: user.id };
+    const roles = Array.from(rolesToAssign).sort();
+    return { userId: user.id, roles };
   }
 
   private async verifyPassword(
@@ -249,8 +283,10 @@ export class AuthService {
     const jwtCfg = this.config.get('jwt') || {};
     const accessExp = jwtCfg?.accessToken?.expiresIn || '15m';
     const refreshExp = jwtCfg?.refreshToken?.expiresIn || '7d';
+    const roleEntities = await this.em.find(UserRoleEntity, { user: userId });
+    const roles = roleEntities.map((role) => role.role).sort();
     const accessToken = await this.jwt.signAsync(
-      { sub: userId, aud: jwtCfg?.audience || 'fans-platform-users' },
+      { sub: userId, aud: jwtCfg?.audience || 'fans-platform-users', roles },
       { expiresIn: accessExp },
     );
     const rawRefresh = `rt_${randomBytes(32).toString('base64url')}`;

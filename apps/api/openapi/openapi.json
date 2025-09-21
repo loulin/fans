@@ -1,1 +1,778 @@
-{"openapi":"3.0.0","paths":{"/api/v1":{"get":{"operationId":"AppController_getApiInfo","summary":"API根路径","parameters":[],"responses":{"200":{"description":"返回API信息"}},"tags":["app"]}},"/health":{"get":{"operationId":"HealthController_checkHealth","summary":"系统健康检查","parameters":[],"responses":{"200":{"description":"系统健康状态"}},"tags":["Health"]}},"/api/v1/version":{"get":{"operationId":"AppController_getVersion","summary":"获取版本信息","parameters":[],"responses":{"200":{"description":"返回版本信息"}},"tags":["app"]}},"/api/v1/auth/register":{"post":{"operationId":"AuthController_register","summary":"注册账户并绑定认证身份","description":"\n支持多种认证方式注册：\n- **password**: 邮箱/用户名 + 密码\n- **phone**: 手机号 + 验证码（开发环境使用000000）\n- **email**: 邮箱 + 验证码（开发环境使用000000）\n- **wechat**: 微信授权码（开发环境接受任意非空值）\n\n### 错误码说明\n- `IDENTITY_CONFLICT`: 该认证身份已存在\n- `MISSING_PASSWORD`: 密码认证时未提供密码\n- `VALIDATION_FAILED`: 请求参数验证失败\n- `RATE_LIMITED`: 请求过于频繁\n    ","parameters":[],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/RegisterDto"}}}},"responses":{"201":{"description":"注册成功","schema":{"example":{"userId":1}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/RegisterResponseDto"}}}},"400":{"description":"请求参数错误","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ApiError","example":{"code":"MISSING_PASSWORD","message":"使用密码认证时必须提供密码","details":{"field":"credential","errors":["密码字段不能为空"]}}}}}},"409":{"description":"认证身份冲突","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ApiError","example":{"code":"IDENTITY_CONFLICT","message":"该邮箱已被注册","details":{"field":"identifier","errors":["邮箱 test@example.com 已存在"]}}}}}},"429":{"description":"请求过于频繁","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ApiError","example":{"code":"RATE_LIMITED","message":"登录尝试次数过多，请稍后再试","details":{"retryAfter":60}}}}}}},"tags":["auth"]}},"/api/v1/auth/login":{"post":{"operationId":"AuthController_login","summary":"统一登录接口","description":"\n支持多种认证方式登录：\n- **password**: 邮箱/用户名 + 密码\n- **phone**: 手机号 + 验证码（开发环境使用000000）\n- **email**: 邮箱 + 验证码（开发环境使用000000）\n- **wechat**: 微信授权码（开发环境接受任意非空值）\n\n### 安全机制\n- 频率限制：每IP和每标识符5次/分钟\n- 失败锁定：连续5次失败锁定10分钟\n- 审计日志：记录所有登录尝试\n\n### 错误码说明\n- `IDENTITY_NOT_FOUND`: 认证身份不存在\n- `INVALID_CREDENTIALS`: 凭证无效（密码错误等）\n- `INVALID_OTP`: 验证码无效\n- `MISSING_TICKET`: 缺少授权码\n- `PROVIDER_UNAVAILABLE`: 认证服务不可用\n- `RATE_LIMITED`: 请求过于频繁\n- `LOCKED`: 账户已被锁定\n    ","parameters":[],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/LoginDto"}}}},"responses":{"200":{"description":"登录成功","schema":{"example":{"userId":1,"accessToken":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImF1ZCI6ImZhbnMtcGxhdGZvcm0tdXNlcnMiLCJpYXQiOjE2NDY2NzI0MDAsImV4cCI6MTY0NjY3MzMwMH0.abc123","refreshToken":"rt_AbCdEfGhIjKlMnOpQrStUvWxYz1234567890"}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/LoginResponseDto"}}}},"401":{"description":"认证失败","content":{"application/json":{"schema":{"oneOf":[{"$ref":"#/components/schemas/ApiError","example":{"code":"IDENTITY_NOT_FOUND","message":"该账户不存在或认证方式不匹配","details":{"field":"identifier"}}},{"$ref":"#/components/schemas/ApiError","example":{"code":"INVALID_CREDENTIALS","message":"密码错误","details":{"field":"credential"}}},{"$ref":"#/components/schemas/ApiError","example":{"code":"INVALID_OTP","message":"验证码错误或已过期","details":{"field":"credential"}}},{"$ref":"#/components/schemas/ApiError","example":{"code":"MISSING_TICKET","message":"微信登录需要提供授权码","details":{"field":"credential"}}},{"$ref":"#/components/schemas/ApiError","example":{"code":"PROVIDER_UNAVAILABLE","message":"短信服务暂时不可用，请使用其他登录方式","details":{}}}]}}}},"403":{"description":"账户锁定","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ApiError","example":{"code":"LOCKED","message":"由于多次登录失败，账户已被临时锁定10分钟","details":{"lockDuration":600,"unlockAt":"2025-01-01T12:10:00Z"}}}}}},"429":{"description":"请求过于频繁","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ApiError","example":{"code":"RATE_LIMITED","message":"登录尝试次数过多，请稍后再试","details":{"retryAfter":60}}}}}}},"tags":["auth"]}},"/api/v1/auth/refresh":{"post":{"operationId":"AuthController_refresh","summary":"刷新访问令牌","description":"\n使用刷新令牌获取新的访问令牌。实现令牌轮换机制：\n- 旧的刷新令牌在使用后立即失效\n- 返回新的访问令牌和刷新令牌\n- 刷新令牌有效期通常为7-30天\n\n### 安全机制\n- 刷新令牌采用SHA256哈希存储\n- 支持主动撤销（黑名单）\n- 审计日志记录刷新事件\n\n### 错误码说明\n- `INVALID_REFRESH_TOKEN`: 刷新令牌无效、过期或已撤销\n    ","parameters":[],"responses":{"200":{"description":"刷新成功","schema":{"example":{"accessToken":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImF1ZCI6ImZhbnMtcGxhdGZvcm0tdXNlcnMiLCJpYXQiOjE2NDY2NzI0MDAsImV4cCI6MTY0NjY3MzMwMH0.xyz789","refreshToken":"rt_NewAbCdEfGhIjKlMnOpQrStUvWxYz1234567890"}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/RefreshResponseDto"}}}},"401":{"description":"刷新令牌无效","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ApiError","example":{"code":"INVALID_REFRESH_TOKEN","message":"刷新令牌已过期或无效，请重新登录","details":{"field":"refreshToken"}}}}}}},"tags":["auth"]}},"/api/v1/auth/logout":{"post":{"operationId":"AuthController_logout","summary":"用户登出","description":"\n撤销指定的刷新令牌，使其立即失效：\n- 将刷新令牌标记为已撤销\n- 记录登出事件到审计日志\n- 对于无效或不存在的令牌也返回成功（幂等操作）\n\n### 安全说明\n- 不会撤销访问令牌（JWT无状态特性）\n- 访问令牌在过期前仍然有效\n- 建议客户端主动清除本地存储的令牌\n    ","parameters":[],"responses":{"200":{"description":"登出成功","schema":{"example":{"success":true}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/LogoutResponseDto"}}}},"400":{"description":"请求参数错误","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ApiError","example":{"code":"VALIDATION_FAILED","message":"请求参数不符合要求","details":{"errors":[{"field":"identifier","message":"邮箱格式不正确"},{"field":"credential","message":"密码长度至少6位"}]}}}}}}},"tags":["auth"]}},"/api/v1/auth/link-identity":{"post":{"operationId":"AuthController_linkIdentity","summary":"绑定新的认证身份","description":"\n为当前用户绑定新的认证方式：\n- 支持绑定密码、手机号、邮箱、微信等认证方式\n- 需要用户已登录（提供有效的JWT访问令牌）\n- 防止重复绑定已存在的认证身份\n\n### 使用场景\n- 用户通过微信注册后，绑定邮箱密码\n- 用户添加手机号作为备用登录方式\n- 多账号合并\n\n### 错误码说明\n- `IDENTITY_CONFLICT`: 该认证身份已被其他用户使用\n- `MISSING_PASSWORD`: 密码认证时未提供密码\n- `VALIDATION_FAILED`: 请求参数验证失败\n    ","parameters":[],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/LinkIdentityDto"}}}},"responses":{"200":{"description":"绑定成功","schema":{"example":{"success":true}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/LinkIdentityResponseDto"}}}},"400":{"description":"请求参数错误","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ApiError","example":{"code":"MISSING_PASSWORD","message":"使用密码认证时必须提供密码","details":{"field":"credential","errors":["密码字段不能为空"]}}}}}},"401":{"description":"未授权访问","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ApiError","example":{"code":"UNAUTHORIZED","message":"请先登录后再进行此操作","details":{}}}}}},"409":{"description":"认证身份冲突","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ApiError","example":{"code":"IDENTITY_CONFLICT","message":"该邮箱已被注册","details":{"field":"identifier","errors":["邮箱 test@example.com 已存在"]}}}}}}},"tags":["auth"],"security":[{"JWT-auth":[]}]}},"/health/database":{"get":{"operationId":"HealthController_checkDatabase","summary":"数据库健康检查","parameters":[],"responses":{"200":{"description":"数据库健康状态"}},"tags":["Health"]}},"/health/redis":{"get":{"operationId":"HealthController_checkRedis","summary":"Redis健康检查","parameters":[],"responses":{"200":{"description":"Redis健康状态"}},"tags":["Health"]}},"/health/detailed":{"get":{"operationId":"HealthController_getDetailedHealth","summary":"详细系统信息","parameters":[],"responses":{"200":{"description":"详细系统健康信息"}},"tags":["Health"]}},"/health/metrics":{"get":{"operationId":"HealthController_getMetrics","summary":"系统性能指标","parameters":[],"responses":{"200":{"description":"系统性能指标"}},"tags":["Health"]}},"/health/time":{"get":{"operationId":"HealthController_getServerTime","summary":"服务器时间与时钟偏差","parameters":[{"name":"x-client-epoch-ms","required":true,"in":"header","schema":{"type":"string"}}],"responses":{"200":{"description":"返回服务器时间信息，供客户端计算时钟偏差"}},"tags":["Health"]}}},"info":{"title":"粉丝创作者平台 API","description":"粉丝创作者服务平台后端API文档","version":"1.0.0","contact":{}},"tags":[{"name":"auth","description":"认证模块"},{"name":"users","description":"用户管理"},{"name":"projects","description":"项目管理"},{"name":"orders","description":"订单管理"},{"name":"payments","description":"支付管理"}],"servers":[{"url":"http://localhost:3001","description":"开发环境"},{"url":"https://api.fans-platform.com","description":"生产环境"}],"components":{"securitySchemes":{"JWT-auth":{"scheme":"bearer","bearerFormat":"JWT","type":"http","name":"JWT","description":"Enter JWT token","in":"header"}},"schemas":{"ApiErrorDetails":{"type":"object","properties":{"errors":{"type":"object","description":"字段错误列表/附加信息"},"field":{"type":"string","description":"出错的字段名称"}}},"ApiError":{"type":"object","properties":{"code":{"type":"string","description":"业务错误码"},"message":{"type":"string","description":"错误信息"},"details":{"description":"详细信息","allOf":[{"$ref":"#/components/schemas/ApiErrorDetails"}]}},"required":["code","message"]},"RegisterResponseDto":{"type":"object","properties":{"userId":{"type":"number","description":"用户ID","example":1}},"required":["userId"]},"UserProfileDto":{"type":"object","properties":{"displayName":{"type":"string","description":"显示名称","example":"John Doe"},"avatarUrl":{"type":"string","description":"头像URL","example":"https://example.com/avatar.jpg"},"bio":{"type":"string","description":"个人简介","example":"热爱创作的设计师"},"categories":{"description":"感兴趣的分类","example":["设计","摄影","科技"],"type":"array","items":{"type":"string"}},"socialLinks":{"type":"object","description":"社交链接","example":{"twitter":"https://twitter.com/johndoe","instagram":"https://instagram.com/johndoe"}},"location":{"type":"object","description":"位置信息","example":{"country":"中国","city":"北京"}}}},"UserInfoDto":{"type":"object","properties":{"id":{"type":"number","description":"用户ID","example":1},"profile":{"description":"用户资料","allOf":[{"$ref":"#/components/schemas/UserProfileDto"}]},"status":{"type":"string","description":"用户状态","enum":["active","suspended","deleted"],"example":"active"},"createdAt":{"type":"string","description":"创建时间","example":"2025-01-01T00:00:00.000Z"},"updatedAt":{"type":"string","description":"更新时间","example":"2025-01-01T00:00:00.000Z"}},"required":["id","status","createdAt","updatedAt"]},"LoginResponseDto":{"type":"object","properties":{"userId":{"type":"number","description":"用户ID","example":1},"accessToken":{"type":"string","description":"JWT访问令牌","example":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."},"refreshToken":{"type":"string","description":"刷新令牌","example":"rt_AbCdEfGhIjKlMnOpQrStUvWxYz1234567890"},"user":{"description":"用户信息","allOf":[{"$ref":"#/components/schemas/UserInfoDto"}]}},"required":["userId","accessToken","refreshToken"]},"RefreshResponseDto":{"type":"object","properties":{"accessToken":{"type":"string","description":"JWT访问令牌","example":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."},"refreshToken":{"type":"string","description":"新的刷新令牌","example":"rt_NewAbCdEfGhIjKlMnOpQrStUvWxYz1234567890"}},"required":["accessToken","refreshToken"]},"LogoutResponseDto":{"type":"object","properties":{"success":{"type":"boolean","description":"操作是否成功","example":true}},"required":["success"]},"LinkIdentityResponseDto":{"type":"object","properties":{"success":{"type":"boolean","description":"操作是否成功","example":true}},"required":["success"]},"RegisterProfileDto":{"type":"object","properties":{"displayName":{"type":"string","description":"显示名称","maxLength":50}}},"RegisterDto":{"type":"object","properties":{"provider":{"type":"string","enum":["password","phone","email","wechat"]},"identifier":{"type":"string","description":"标识符：邮箱/手机号(归一化)/微信code 等"},"credential":{"type":"string","description":"密码或验证码/临时票据"},"profile":{"$ref":"#/components/schemas/RegisterProfileDto"}},"required":["provider","identifier"]},"LoginDto":{"type":"object","properties":{"provider":{"type":"string","enum":["password","phone","email","wechat"]},"identifier":{"type":"string","description":"标识符：邮箱/手机号(归一化)/微信code 等"},"credential":{"type":"string","description":"密码或验证码/临时票据"}},"required":["provider","identifier","credential"]},"LinkIdentityDto":{"type":"object","properties":{"provider":{"type":"string","enum":["password","phone","email","wechat"]},"identifier":{"type":"string","description":"标识符：邮箱/手机号(归一化)/微信openId/unionId 或 code"},"credential":{"type":"string","description":"凭证：密码/验证码/临时票据等"}},"required":["provider","identifier","credential"]}}}}
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v1": {
+      "get": {
+        "operationId": "AppController_getApiInfo",
+        "summary": "API根路径",
+        "parameters": [],
+        "responses": { "200": { "description": "返回API信息" } },
+        "tags": ["app"]
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "HealthController_checkHealth",
+        "summary": "系统健康检查",
+        "parameters": [],
+        "responses": { "200": { "description": "系统健康状态" } },
+        "tags": ["Health"]
+      }
+    },
+    "/api/v1/version": {
+      "get": {
+        "operationId": "AppController_getVersion",
+        "summary": "获取版本信息",
+        "parameters": [],
+        "responses": { "200": { "description": "返回版本信息" } },
+        "tags": ["app"]
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "operationId": "AuthController_register",
+        "summary": "注册账户并绑定认证身份",
+        "description": "\n支持多种认证方式注册：\n- **password**: 邮箱/用户名 + 密码\n- **phone**: 手机号 + 验证码（开发环境使用000000）\n- **email**: 邮箱 + 验证码（开发环境使用000000）\n- **wechat**: 微信授权码（开发环境接受任意非空值）\n\n注册请求需额外提供 `role` 字段（`fan` 或 `creator`），系统将自动初始化对应的 RBAC 角色与资料。\n\n### 错误码说明\n- `IDENTITY_CONFLICT`: 该认证身份已存在\n- `MISSING_PASSWORD`: 密码认证时未提供密码\n- `VALIDATION_FAILED`: 请求参数验证失败\n- `RATE_LIMITED`: 请求过于频繁\n    ",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/RegisterDto" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "注册成功",
+            "schema": { "example": { "userId": 1, "roles": ["fan"] } },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RegisterResponseDto" }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError",
+                  "example": {
+                    "code": "MISSING_PASSWORD",
+                    "message": "使用密码认证时必须提供密码",
+                    "details": { "field": "credential", "errors": ["密码字段不能为空"] }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "认证身份冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError",
+                  "example": {
+                    "code": "IDENTITY_CONFLICT",
+                    "message": "该邮箱已被注册",
+                    "details": { "field": "identifier", "errors": ["邮箱 test@example.com 已存在"] }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "请求过于频繁",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError",
+                  "example": {
+                    "code": "RATE_LIMITED",
+                    "message": "登录尝试次数过多，请稍后再试",
+                    "details": { "retryAfter": 60 }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": ["auth"]
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "summary": "统一登录接口",
+        "description": "\n支持多种认证方式登录：\n- **password**: 邮箱/用户名 + 密码\n- **phone**: 手机号 + 验证码（开发环境使用000000）\n- **email**: 邮箱 + 验证码（开发环境使用000000）\n- **wechat**: 微信授权码（开发环境接受任意非空值）\n\n### 安全机制\n- 频率限制：每IP和每标识符5次/分钟\n- 失败锁定：连续5次失败锁定10分钟\n- 审计日志：记录所有登录尝试\n\n### 错误码说明\n- `IDENTITY_NOT_FOUND`: 认证身份不存在\n- `INVALID_CREDENTIALS`: 凭证无效（密码错误等）\n- `INVALID_OTP`: 验证码无效\n- `MISSING_TICKET`: 缺少授权码\n- `PROVIDER_UNAVAILABLE`: 认证服务不可用\n- `RATE_LIMITED`: 请求过于频繁\n- `LOCKED`: 账户已被锁定\n    ",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/LoginDto" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "登录成功",
+            "schema": {
+              "example": {
+                "userId": 1,
+                "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImF1ZCI6ImZhbnMtcGxhdGZvcm0tdXNlcnMiLCJpYXQiOjE2NDY2NzI0MDAsImV4cCI6MTY0NjY3MzMwMH0.abc123",
+                "refreshToken": "rt_AbCdEfGhIjKlMnOpQrStUvWxYz1234567890"
+              }
+            },
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/LoginResponseDto" } }
+            }
+          },
+          "401": {
+            "description": "认证失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiError",
+                      "example": {
+                        "code": "IDENTITY_NOT_FOUND",
+                        "message": "该账户不存在或认证方式不匹配",
+                        "details": { "field": "identifier" }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/ApiError",
+                      "example": {
+                        "code": "INVALID_CREDENTIALS",
+                        "message": "密码错误",
+                        "details": { "field": "credential" }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/ApiError",
+                      "example": {
+                        "code": "INVALID_OTP",
+                        "message": "验证码错误或已过期",
+                        "details": { "field": "credential" }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/ApiError",
+                      "example": {
+                        "code": "MISSING_TICKET",
+                        "message": "微信登录需要提供授权码",
+                        "details": { "field": "credential" }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/ApiError",
+                      "example": {
+                        "code": "PROVIDER_UNAVAILABLE",
+                        "message": "短信服务暂时不可用，请使用其他登录方式",
+                        "details": {}
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "账户锁定",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError",
+                  "example": {
+                    "code": "LOCKED",
+                    "message": "由于多次登录失败，账户已被临时锁定10分钟",
+                    "details": { "lockDuration": 600, "unlockAt": "2025-01-01T12:10:00Z" }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "请求过于频繁",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError",
+                  "example": {
+                    "code": "RATE_LIMITED",
+                    "message": "登录尝试次数过多，请稍后再试",
+                    "details": { "retryAfter": 60 }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": ["auth"]
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "operationId": "AuthController_refresh",
+        "summary": "刷新访问令牌",
+        "description": "\n使用刷新令牌获取新的访问令牌。实现令牌轮换机制：\n- 旧的刷新令牌在使用后立即失效\n- 返回新的访问令牌和刷新令牌\n- 刷新令牌有效期通常为7-30天\n\n### 安全机制\n- 刷新令牌采用SHA256哈希存储\n- 支持主动撤销（黑名单）\n- 审计日志记录刷新事件\n\n### 错误码说明\n- `INVALID_REFRESH_TOKEN`: 刷新令牌无效、过期或已撤销\n    ",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "刷新成功",
+            "schema": {
+              "example": {
+                "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImF1ZCI6ImZhbnMtcGxhdGZvcm0tdXNlcnMiLCJpYXQiOjE2NDY2NzI0MDAsImV4cCI6MTY0NjY3MzMwMH0.xyz789",
+                "refreshToken": "rt_NewAbCdEfGhIjKlMnOpQrStUvWxYz1234567890"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RefreshResponseDto" }
+              }
+            }
+          },
+          "401": {
+            "description": "刷新令牌无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError",
+                  "example": {
+                    "code": "INVALID_REFRESH_TOKEN",
+                    "message": "刷新令牌已过期或无效，请重新登录",
+                    "details": { "field": "refreshToken" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": ["auth"]
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "AuthController_logout",
+        "summary": "用户登出",
+        "description": "\n撤销指定的刷新令牌，使其立即失效：\n- 将刷新令牌标记为已撤销\n- 记录登出事件到审计日志\n- 对于无效或不存在的令牌也返回成功（幂等操作）\n\n### 安全说明\n- 不会撤销访问令牌（JWT无状态特性）\n- 访问令牌在过期前仍然有效\n- 建议客户端主动清除本地存储的令牌\n    ",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "登出成功",
+            "schema": { "example": { "success": true } },
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/LogoutResponseDto" } }
+            }
+          },
+          "400": {
+            "description": "请求参数错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError",
+                  "example": {
+                    "code": "VALIDATION_FAILED",
+                    "message": "请求参数不符合要求",
+                    "details": {
+                      "errors": [
+                        { "field": "identifier", "message": "邮箱格式不正确" },
+                        { "field": "credential", "message": "密码长度至少6位" }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": ["auth"]
+      }
+    },
+    "/api/v1/auth/link-identity": {
+      "post": {
+        "operationId": "AuthController_linkIdentity",
+        "summary": "绑定新的认证身份",
+        "description": "\n为当前用户绑定新的认证方式：\n- 支持绑定密码、手机号、邮箱、微信等认证方式\n- 需要用户已登录（提供有效的JWT访问令牌）\n- 防止重复绑定已存在的认证身份\n\n### 使用场景\n- 用户通过微信注册后，绑定邮箱密码\n- 用户添加手机号作为备用登录方式\n- 多账号合并\n\n### 错误码说明\n- `IDENTITY_CONFLICT`: 该认证身份已被其他用户使用\n- `MISSING_PASSWORD`: 密码认证时未提供密码\n- `VALIDATION_FAILED`: 请求参数验证失败\n    ",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/LinkIdentityDto" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "绑定成功",
+            "schema": { "example": { "success": true } },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LinkIdentityResponseDto" }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError",
+                  "example": {
+                    "code": "MISSING_PASSWORD",
+                    "message": "使用密码认证时必须提供密码",
+                    "details": { "field": "credential", "errors": ["密码字段不能为空"] }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未授权访问",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError",
+                  "example": {
+                    "code": "UNAUTHORIZED",
+                    "message": "请先登录后再进行此操作",
+                    "details": {}
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "认证身份冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError",
+                  "example": {
+                    "code": "IDENTITY_CONFLICT",
+                    "message": "该邮箱已被注册",
+                    "details": { "field": "identifier", "errors": ["邮箱 test@example.com 已存在"] }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": ["auth"],
+        "security": [{ "JWT-auth": [] }]
+      }
+    },
+    "/api/v1/users/me": {
+      "get": {
+        "operationId": "UsersController_getMe",
+        "summary": "获取当前用户信息（含角色）",
+        "parameters": [],
+        "responses": { "200": { "description": "" } },
+        "tags": ["users"],
+        "security": [{ "bearer": [] }]
+      }
+    },
+    "/api/v1/users/{id}/roles": {
+      "post": {
+        "operationId": "UsersController_assignRole",
+        "summary": "为指定用户添加角色",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "number" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/AssignRoleDto" } }
+          }
+        },
+        "responses": { "201": { "description": "" } },
+        "tags": ["users"],
+        "security": [{ "bearer": [] }]
+      }
+    },
+    "/api/v1/users/{id}/roles/{role}": {
+      "delete": {
+        "operationId": "UsersController_removeRole",
+        "summary": "移除用户角色",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "number" } },
+          { "name": "role", "required": true, "in": "path", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "" } },
+        "tags": ["users"],
+        "security": [{ "bearer": [] }]
+      }
+    },
+    "/api/v1/projects": {
+      "post": {
+        "operationId": "ProjectsController_createProject",
+        "summary": "创建项目（仅创作者/管理员）",
+        "parameters": [],
+        "responses": { "201": { "description": "" } },
+        "tags": ["projects"],
+        "security": [{ "bearer": [] }]
+      }
+    },
+    "/api/v1/orders": {
+      "post": {
+        "operationId": "OrdersController_createOrder",
+        "summary": "提交订单（仅粉丝/管理员）",
+        "parameters": [],
+        "responses": { "201": { "description": "" } },
+        "tags": ["orders"],
+        "security": [{ "bearer": [] }]
+      }
+    },
+    "/api/v1/payments/settlements": {
+      "get": {
+        "operationId": "PaymentsController_getSettlements",
+        "summary": "结算列表（仅管理员/运营）",
+        "parameters": [],
+        "responses": { "200": { "description": "" } },
+        "tags": ["payments"],
+        "security": [{ "bearer": [] }]
+      }
+    },
+    "/api/v1/roles/upgrade": {
+      "post": {
+        "operationId": "RolesController_requestUpgrade",
+        "summary": "粉丝申请升级为创作者",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RoleUpgradeRequestDto" }
+            }
+          }
+        },
+        "responses": { "201": { "description": "" } },
+        "tags": ["roles"],
+        "security": [{ "bearer": [] }]
+      }
+    },
+    "/api/v1/roles/upgrade/{id}": {
+      "patch": {
+        "operationId": "RolesController_reviewUpgrade",
+        "summary": "管理员审批创作者升级申请",
+        "parameters": [
+          { "name": "id", "required": true, "in": "path", "schema": { "type": "number" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RoleUpgradeReviewDto" }
+            }
+          }
+        },
+        "responses": { "200": { "description": "" } },
+        "tags": ["roles"],
+        "security": [{ "bearer": [] }]
+      }
+    },
+    "/health/database": {
+      "get": {
+        "operationId": "HealthController_checkDatabase",
+        "summary": "数据库健康检查",
+        "parameters": [],
+        "responses": { "200": { "description": "数据库健康状态" } },
+        "tags": ["Health"]
+      }
+    },
+    "/health/redis": {
+      "get": {
+        "operationId": "HealthController_checkRedis",
+        "summary": "Redis健康检查",
+        "parameters": [],
+        "responses": { "200": { "description": "Redis健康状态" } },
+        "tags": ["Health"]
+      }
+    },
+    "/health/detailed": {
+      "get": {
+        "operationId": "HealthController_getDetailedHealth",
+        "summary": "详细系统信息",
+        "parameters": [],
+        "responses": { "200": { "description": "详细系统健康信息" } },
+        "tags": ["Health"]
+      }
+    },
+    "/health/metrics": {
+      "get": {
+        "operationId": "HealthController_getMetrics",
+        "summary": "系统性能指标",
+        "parameters": [],
+        "responses": { "200": { "description": "系统性能指标" } },
+        "tags": ["Health"]
+      }
+    },
+    "/health/time": {
+      "get": {
+        "operationId": "HealthController_getServerTime",
+        "summary": "服务器时间与时钟偏差",
+        "parameters": [
+          {
+            "name": "x-client-epoch-ms",
+            "required": true,
+            "in": "header",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": { "200": { "description": "返回服务器时间信息，供客户端计算时钟偏差" } },
+        "tags": ["Health"]
+      }
+    }
+  },
+  "info": {
+    "title": "粉丝创作者平台 API",
+    "description": "粉丝创作者服务平台后端API文档",
+    "version": "1.0.0",
+    "contact": {}
+  },
+  "tags": [
+    { "name": "auth", "description": "认证模块" },
+    { "name": "users", "description": "用户管理" },
+    { "name": "projects", "description": "项目管理" },
+    { "name": "orders", "description": "订单管理" },
+    { "name": "payments", "description": "支付管理" }
+  ],
+  "servers": [
+    { "url": "http://localhost:3001", "description": "开发环境" },
+    { "url": "https://api.fans-platform.com", "description": "生产环境" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "JWT-auth": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http",
+        "name": "JWT",
+        "description": "Enter JWT token",
+        "in": "header"
+      }
+    },
+    "schemas": {
+      "ApiErrorDetails": {
+        "type": "object",
+        "properties": {
+          "errors": { "type": "object", "description": "字段错误列表/附加信息" },
+          "field": { "type": "string", "description": "出错的字段名称" }
+        }
+      },
+      "ApiError": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "string", "description": "业务错误码" },
+          "message": { "type": "string", "description": "错误信息" },
+          "details": {
+            "description": "详细信息",
+            "allOf": [{ "$ref": "#/components/schemas/ApiErrorDetails" }]
+          }
+        },
+        "required": ["code", "message"]
+      },
+      "RegisterResponseDto": {
+        "type": "object",
+        "properties": {
+          "userId": { "type": "number", "description": "用户ID", "example": 1 },
+          "roles": { "description": "初始角色列表", "type": "array", "items": { "type": "string" } }
+        },
+        "required": ["userId"]
+      },
+      "UserProfileDto": {
+        "type": "object",
+        "properties": {
+          "displayName": { "type": "string", "description": "显示名称", "example": "John Doe" },
+          "avatarUrl": {
+            "type": "string",
+            "description": "头像URL",
+            "example": "https://example.com/avatar.jpg"
+          },
+          "bio": { "type": "string", "description": "个人简介", "example": "热爱创作的设计师" },
+          "categories": {
+            "description": "感兴趣的分类",
+            "example": ["设计", "摄影", "科技"],
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "socialLinks": {
+            "type": "object",
+            "description": "社交链接",
+            "example": {
+              "twitter": "https://twitter.com/johndoe",
+              "instagram": "https://instagram.com/johndoe"
+            }
+          },
+          "location": {
+            "type": "object",
+            "description": "位置信息",
+            "example": { "country": "中国", "city": "北京" }
+          }
+        }
+      },
+      "UserInfoDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "number", "description": "用户ID", "example": 1 },
+          "profile": {
+            "description": "用户资料",
+            "allOf": [{ "$ref": "#/components/schemas/UserProfileDto" }]
+          },
+          "status": {
+            "type": "string",
+            "description": "用户状态",
+            "enum": ["active", "suspended", "deleted"],
+            "example": "active"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "创建时间",
+            "example": "2025-01-01T00:00:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "更新时间",
+            "example": "2025-01-01T00:00:00.000Z"
+          }
+        },
+        "required": ["id", "status", "createdAt", "updatedAt"]
+      },
+      "LoginResponseDto": {
+        "type": "object",
+        "properties": {
+          "userId": { "type": "number", "description": "用户ID", "example": 1 },
+          "accessToken": {
+            "type": "string",
+            "description": "JWT访问令牌",
+            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+          },
+          "refreshToken": {
+            "type": "string",
+            "description": "刷新令牌",
+            "example": "rt_AbCdEfGhIjKlMnOpQrStUvWxYz1234567890"
+          },
+          "user": {
+            "description": "用户信息",
+            "allOf": [{ "$ref": "#/components/schemas/UserInfoDto" }]
+          }
+        },
+        "required": ["userId", "accessToken", "refreshToken"]
+      },
+      "RefreshResponseDto": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "description": "JWT访问令牌",
+            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+          },
+          "refreshToken": {
+            "type": "string",
+            "description": "新的刷新令牌",
+            "example": "rt_NewAbCdEfGhIjKlMnOpQrStUvWxYz1234567890"
+          }
+        },
+        "required": ["accessToken", "refreshToken"]
+      },
+      "LogoutResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "description": "操作是否成功", "example": true }
+        },
+        "required": ["success"]
+      },
+      "LinkIdentityResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "description": "操作是否成功", "example": true }
+        },
+        "required": ["success"]
+      },
+      "RegisterProfileDto": {
+        "type": "object",
+        "properties": {
+          "displayName": { "type": "string", "description": "显示名称", "maxLength": 50 }
+        }
+      },
+      "RegisterDto": {
+        "type": "object",
+        "properties": {
+          "provider": { "type": "string", "enum": ["password", "phone", "email", "wechat"] },
+          "identifier": {
+            "type": "string",
+            "description": "标识符：邮箱/手机号(归一化)/微信code 等"
+          },
+          "role": { "type": "string", "description": "注册角色", "enum": ["fan", "creator"] },
+          "credential": { "type": "string", "description": "密码或验证码/临时票据" },
+          "profile": { "$ref": "#/components/schemas/RegisterProfileDto" }
+        },
+        "required": ["provider", "identifier", "role"]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "provider": { "type": "string", "enum": ["password", "phone", "email", "wechat"] },
+          "identifier": {
+            "type": "string",
+            "description": "标识符：邮箱/手机号(归一化)/微信code 等"
+          },
+          "credential": { "type": "string", "description": "密码或验证码/临时票据" }
+        },
+        "required": ["provider", "identifier", "credential"]
+      },
+      "LinkIdentityDto": {
+        "type": "object",
+        "properties": {
+          "provider": { "type": "string", "enum": ["password", "phone", "email", "wechat"] },
+          "identifier": {
+            "type": "string",
+            "description": "标识符：邮箱/手机号(归一化)/微信openId/unionId 或 code"
+          },
+          "credential": { "type": "string", "description": "凭证：密码/验证码/临时票据等" }
+        },
+        "required": ["provider", "identifier", "credential"]
+      },
+      "AssignRoleDto": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "description": "角色",
+            "enum": ["fan", "creator", "admin", "ops"]
+          }
+        },
+        "required": ["role"]
+      },
+      "RoleUpgradeRequestDto": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "description": "创作者昵称",
+            "minLength": 2,
+            "maxLength": 50
+          },
+          "domain": { "type": "string", "description": "创作领域", "example": "插画/设计" },
+          "portfolioLinks": {
+            "description": "作品链接列表",
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "bio": { "type": "string", "description": "自我介绍", "maxLength": 500 }
+        },
+        "required": ["displayName", "domain", "portfolioLinks"]
+      },
+      "RoleUpgradeReviewDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "审批结果",
+            "enum": ["approved", "rejected"]
+          },
+          "reviewNotes": { "type": "string", "description": "审批备注", "maxLength": 500 }
+        },
+        "required": ["status"]
+      }
+    }
+  }
+}

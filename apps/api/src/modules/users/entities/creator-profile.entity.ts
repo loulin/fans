@@ -3,7 +3,7 @@ import { User } from './user.entity';
 
 @Entity({ tableName: 'creator_profiles' })
 export class CreatorProfile {
-  @OneToOne(() => User, { primary: true, owner: true, onDelete: 'cascade' })
+  @OneToOne(() => User, { primary: true, owner: true, deleteRule: 'cascade' })
   user!: User;
 
   @Property({ default: 'newcomer' })
@@ -15,8 +15,11 @@ export class CreatorProfile {
   @Property({ type: 'text', nullable: true })
   bio?: string;
 
+  @Property({ type: 'text[]', nullable: true })
+  categories?: string[];
+
   @Property({ type: 'jsonb', nullable: true })
-  portfolio?: Record<string, any>;
+  portfolio?: Record<string, unknown>;
 
   @Property({ type: 'jsonb', nullable: true })
   socialLinks?: Record<string, string>;

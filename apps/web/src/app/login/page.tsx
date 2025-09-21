@@ -236,9 +236,12 @@ function LoginPageContent() {
                     onComplete={handleRateLimitComplete}
                     variant='warning'
                     size='sm'
-                    formatLabel={(seconds) =>
-                      seconds > 0 ? `请等待 ${seconds} 秒后重试` : '可以重试了'
-                    }
+                    formatLabel={(seconds) => {
+                      if (seconds > 0) {
+                        return `请等待 ${seconds} 秒后重试`;
+                      }
+                      return '可以重试了';
+                    }}
                   />
                 </div>
               )}

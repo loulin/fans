@@ -12,7 +12,7 @@ export class RefreshToken {
   @ManyToOne(() => User)
   user!: User;
 
-  @ManyToOne(() => AuthIdentity, { nullable: true, onDelete: 'set null' })
+  @ManyToOne(() => AuthIdentity, { nullable: true, deleteRule: 'set null' })
   identity?: AuthIdentity | null;
 
   @Property({ length: 255 })

@@ -90,18 +90,25 @@ CREATE TABLE creator_profiles (
 
 ```sql
 CREATE TABLE creator_applications (
-  id          BIGSERIAL PRIMARY KEY,
-  user_id     BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  status      VARCHAR(20) DEFAULT 'submitted', -- 'submitted','in_review','approved','rejected'
-  form        JSONB,                           -- 领域/粉丝量/链接等
-  reviewer_id BIGINT REFERENCES users(id),
-  review_notes TEXT,
-  created_at  TIMESTAMPTZ DEFAULT NOW(),
-  updated_at  TIMESTAMPTZ DEFAULT NOW()
+  id               BIGSERIAL PRIMARY KEY,
+  user_id          BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  application_type VARCHAR(20) NOT NULL DEFAULT 'new_creator', -- 'new_creator','upgrade'
+  status           VARCHAR(20) DEFAULT 'submitted',             -- 'submitted','in_review','approved','rejected'
+  form             JSONB,                                      -- 领域/粉丝量/链接等
+  reviewer_id      BIGINT REFERENCES users(id),
+  review_notes     TEXT,
+  decision_at      TIMESTAMPTZ,
+  created_at       TIMESTAMPTZ DEFAULT NOW(),
+  updated_at       TIMESTAMPTZ DEFAULT NOW(),
+  CHECK (application_type IN ('new_creator','upgrade'))
 );
 CREATE INDEX idx_creator_app_user ON creator_applications(user_id);
 CREATE INDEX idx_creator_app_status ON creator_applications(status);
+CREATE UNIQUE INDEX uq_creator_upgrade_open ON creator_applications(user_id)
+  WHERE application_type = 'upgrade' AND status IN ('submitted','in_review');
 ```
+
+Upgrade 流程复用 `creator_applications` 表：当粉丝申请成为创作者时写入 `application_type='upgrade'` 记录，审批通过后统一更新 `user_roles` 与 `creator_profiles`。唯一索引确保同一用户同时只有一个待处理的升级申请，避免重复审核。
 
 #### verifications（可选：实名认证/风控）
 

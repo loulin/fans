@@ -57,6 +57,7 @@
 - **JWT + Redis**: 无状态认证 + 会话存储
 - **多身份验证**: password、phone、email、wechat
 - **RBAC**: 基于角色的权限控制
+- **角色变更刷新**: 角色增删/审批后撤销 refresh token、发布 `roles.updated` 事件、驱动前端会话刷新
 
 ### 数据存储
 

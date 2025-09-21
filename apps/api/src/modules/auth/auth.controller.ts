@@ -44,6 +44,8 @@ export class AuthController {
 - **email**: 邮箱 + 验证码（开发环境使用000000）
 - **wechat**: 微信授权码（开发环境接受任意非空值）
 
+注册请求需额外提供 \`role\` 字段（\`fan\` 或 \`creator\`），系统将自动初始化对应的 RBAC 角色与资料。
+
 ### 错误码说明
 - \`IDENTITY_CONFLICT\`: 该认证身份已存在
 - \`MISSING_PASSWORD\`: 密码认证时未提供密码
@@ -58,6 +60,7 @@ export class AuthController {
     schema: {
       example: {
         userId: 1,
+        roles: ['fan'],
       },
     },
   })
@@ -91,6 +94,7 @@ export class AuthController {
       dto.identifier,
       dto.credential,
       dto.profile,
+      dto.role,
       req?.ip,
     );
     return res;
