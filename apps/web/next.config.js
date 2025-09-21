@@ -1,9 +1,5 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  experimental: {
-    // 服务端组件
-    serverComponentsExternalPackages: [],
-  },
   // 转译工作空间内的本地包，确保可直接引用源码（无需预构建）
   transpilePackages: ['@fans/api-client'],
   // 图片优化

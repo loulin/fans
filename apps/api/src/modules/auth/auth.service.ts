@@ -9,14 +9,14 @@ import {
 } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/core';
 import { JwtService } from '@nestjs/jwt';
-import { randomBytes, createHash } from 'crypto';
+import { randomBytes, createHash } from 'node:crypto';
+import argon2 from 'argon2';
+import { ConfigService } from '@nestjs/config';
 import { User } from '../users/entities/user.entity';
 import { AuthIdentity } from '../users/entities/auth-identity.entity';
 import { UserRoleEntity } from '../users/entities/user-role.entity';
 import { RefreshToken } from '../users/entities/refresh-token.entity';
 import { AuditLog } from '../users/entities/audit-log.entity';
-import argon2 from 'argon2';
-import { ConfigService } from '@nestjs/config';
 import { RedisService } from '../../common/redis/redis.service';
 
 export type Provider = 'password' | 'phone' | 'email' | 'wechat';
@@ -115,7 +115,7 @@ export class AuthService {
     identifier: string,
     credential?: string,
     profile?: Record<string, any>,
-    ip?: string,
+    _ip?: string,
   ) {
     const norm = this.normalizeIdentifier(provider, identifier);
     const existing = await this.em.findOne(AuthIdentity, { provider, identifier: norm });
@@ -135,7 +135,7 @@ export class AuthService {
     this.em.persist(this.em.create(UserRoleEntity, { user, role: 'fan' }));
 
     // create identity
-    let secretHash: string | undefined = undefined;
+    let secretHash: string | undefined;
     if (provider === 'password') {
       if (!credential)
         throw new BadRequestException({ code: 'MISSING_PASSWORD', message: 'Missing password' });
@@ -253,7 +253,7 @@ export class AuthService {
       { sub: userId, aud: jwtCfg?.audience || 'fans-platform-users' },
       { expiresIn: accessExp },
     );
-    const rawRefresh = 'rt_' + randomBytes(32).toString('base64url');
+    const rawRefresh = `rt_${randomBytes(32).toString('base64url')}`;
     const tokenHash = this.hashRefreshToken(rawRefresh);
     const refresh = this.em.create(RefreshToken, {
       user: this.em.getReference(User, userId),
@@ -297,13 +297,14 @@ export class AuthService {
   async linkIdentity(userId: number, provider: Provider, identifier: string, credential?: string) {
     const norm = this.normalizeIdentifier(provider, identifier);
     const exists = await this.em.findOne(AuthIdentity, { provider, identifier: norm });
-    if (exists)
+    if (exists) {
       throw new ConflictException({
         code: 'IDENTITY_CONFLICT',
         message: 'Identity already linked',
       });
+    }
 
-    let secretHash: string | undefined = undefined;
+    let secretHash: string | undefined;
     if (provider === 'password') {
       if (!credential)
         throw new BadRequestException({ code: 'MISSING_PASSWORD', message: 'Missing password' });

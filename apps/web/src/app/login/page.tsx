@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import CountdownTimer from '../../components/CountdownTimer';
@@ -17,8 +17,9 @@ import {
   API_ERROR_CODES,
 } from '../../lib/error-mapping';
 import { loginSchema, type LoginFormData } from '../../lib/validation';
+import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 
-export default function LoginPage() {
+function LoginPageContent() {
   const [loading, setLoading] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
   const [errorCode, setErrorCode] = useState<string | null>(null);
@@ -334,5 +335,24 @@ export default function LoginPage() {
         </div>
       </main>
     </>
+  );
+}
+
+function LoginPageFallback() {
+  return (
+    <div className='flex min-h-screen items-center justify-center bg-white'>
+      <div className='flex items-center gap-3 text-secondary-600' aria-live='polite'>
+        <LoadingSpinner size='lg' />
+        <span>正在加载登录页面...</span>
+      </div>
+    </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<LoginPageFallback />}>
+      <LoginPageContent />
+    </Suspense>
   );
 }

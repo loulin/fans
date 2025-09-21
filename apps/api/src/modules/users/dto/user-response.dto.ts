@@ -1,7 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Expose } from 'class-transformer';
 
-type UserRole = 'fan' | 'creator' | 'admin';
 type UserStatus = 'active' | 'suspended' | 'deleted';
 type UserProfile = {
   displayName?: string;

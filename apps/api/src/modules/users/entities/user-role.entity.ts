@@ -1,12 +1,4 @@
-import {
-  Entity,
-  ManyToOne,
-  PrimaryKeyProp,
-  Property,
-  PrimaryKeyType,
-  Enum,
-  Unique,
-} from '@mikro-orm/core';
+import { Entity, ManyToOne, Property, PrimaryKeyType } from '@mikro-orm/core';
 import { User } from './user.entity';
 
 @Entity({ tableName: 'user_roles' })

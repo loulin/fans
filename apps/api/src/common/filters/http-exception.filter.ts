@@ -7,7 +7,6 @@ import {
   Logger,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
-import { ValidationError } from 'class-validator';
 
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {

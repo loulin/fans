@@ -50,7 +50,7 @@ export class DatabaseHealthCheckService {
     port: number;
     driverType: string;
   }> {
-    const config = this.em.config;
+    const { config } = this.em;
     const connection = this.em.getConnection();
 
     return {
@@ -83,7 +83,7 @@ export class DatabaseHealthCheckService {
       );
 
       return queries;
-    } catch (error) {
+    } catch (_error) {
       // If pg_stat_statements is not available, return empty array
       console.warn('pg_stat_statements extension not available for slow query monitoring');
       return [];
@@ -114,8 +114,8 @@ export class DatabaseHealthCheckService {
 
       return {
         databaseSize: sizeResult.size,
-        tableCount: parseInt(tableResult.count),
-        indexCount: parseInt(indexResult.count),
+        tableCount: parseInt(tableResult.count, 10),
+        indexCount: parseInt(indexResult.count, 10),
       };
     } catch (error) {
       console.error('Failed to get database size info:', error);

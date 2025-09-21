@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/core';
+import argon2 from 'argon2';
 import { User } from '../../modules/users/entities/user.entity';
 import { AuthIdentity } from '../../modules/users/entities/auth-identity.entity';
 import { UserRoleEntity } from '../../modules/users/entities/user-role.entity';
-import argon2 from 'argon2';
 
 @Injectable()
 export class UserSeederService {

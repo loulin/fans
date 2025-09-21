@@ -3,7 +3,7 @@ import { PostgreSqlDriver } from '@mikro-orm/postgresql';
 import { Migrator } from '@mikro-orm/migrations';
 import { SeedManager } from '@mikro-orm/seeder';
 import { config } from 'dotenv';
-import { join } from 'path';
+import { join } from 'node:path';
 
 // Load environment variables
 config({

@@ -1,4 +1,4 @@
-import { Entity, PrimaryKey, OneToOne, Property } from '@mikro-orm/core';
+import { Entity, OneToOne, Property } from '@mikro-orm/core';
 import { User } from './user.entity';
 
 @Entity({ tableName: 'creator_profiles' })

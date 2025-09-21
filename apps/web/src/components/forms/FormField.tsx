@@ -50,17 +50,18 @@ interface FormInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 /**
  * Styled input component for use within FormField
  */
-export function FormInput({ error, ...props }: FormInputProps) {
+export function FormInput({ error = false, style, ...props }: FormInputProps) {
   return (
     <input
       {...props}
       style={{
         width: '100%',
         padding: 8,
-        border: 'none',
+        border: error ? '1px solid #ef4444' : 'none',
         outline: 'none',
         fontSize: 16,
-        ...props.style,
+        boxShadow: error ? '0 0 0 1px rgba(239,68,68,0.25)' : 'none',
+        ...style,
       }}
     />
   );

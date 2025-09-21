@@ -1,4 +1,4 @@
-module.exports = {
+const config = {
   // TypeScript 和 JavaScript 文件
   '*.{ts,tsx,js,jsx}': [
     'eslint --fix',
@@ -18,3 +18,5 @@ module.exports = {
   // 配置文件
   '.{prettierrc,eslintrc}*': ['prettier --write'],
 };
+
+export default config;

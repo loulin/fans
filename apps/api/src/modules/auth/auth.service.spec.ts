@@ -16,7 +16,6 @@ import { User } from '../users/entities/user.entity';
 import { AuthIdentity } from '../users/entities/auth-identity.entity';
 import { UserRoleEntity } from '../users/entities/user-role.entity';
 import { RefreshToken } from '../users/entities/refresh-token.entity';
-import { AuditLog } from '../users/entities/audit-log.entity';
 import { RedisService } from '../../common/redis/redis.service';
 
 describe('AuthService', () => {
@@ -25,6 +24,7 @@ describe('AuthService', () => {
   let jwtService: jest.Mocked<JwtService>;
   let configService: jest.Mocked<ConfigService>;
   let redisService: jest.Mocked<RedisService>;
+  let servicePrivate: any;
 
   const mockUser = {
     id: 1,
@@ -94,6 +94,7 @@ describe('AuthService', () => {
     }).compile();
 
     service = module.get<AuthService>(AuthService);
+    servicePrivate = service as any;
     entityManager = module.get(EntityManager);
     jwtService = module.get(JwtService);
     configService = module.get(ConfigService);
@@ -106,34 +107,34 @@ describe('AuthService', () => {
 
   describe('normalizeIdentifier', () => {
     it('should normalize email identifiers to lowercase', () => {
-      const result = service['normalizeIdentifier']('email', 'TEST@EXAMPLE.COM');
+      const result = servicePrivate.normalizeIdentifier('email', 'TEST@EXAMPLE.COM');
       expect(result).toBe('test@example.com');
     });
 
     it('should normalize password identifiers to lowercase', () => {
-      const result = service['normalizeIdentifier']('password', 'TEST@EXAMPLE.COM');
+      const result = servicePrivate.normalizeIdentifier('password', 'TEST@EXAMPLE.COM');
       expect(result).toBe('test@example.com');
     });
 
     it('should not modify phone and wechat identifiers', () => {
-      expect(service['normalizeIdentifier']('phone', '+86123456789')).toBe('+86123456789');
-      expect(service['normalizeIdentifier']('wechat', 'wxOpenId123')).toBe('wxOpenId123');
+      expect(servicePrivate.normalizeIdentifier('phone', '+86123456789')).toBe('+86123456789');
+      expect(servicePrivate.normalizeIdentifier('wechat', 'wxOpenId123')).toBe('wxOpenId123');
     });
   });
 
   describe('hashRefreshToken', () => {
     it('should generate consistent SHA256 hash for same token', () => {
       const token = 'test-refresh-token';
-      const hash1 = service['hashRefreshToken'](token);
-      const hash2 = service['hashRefreshToken'](token);
+      const hash1 = servicePrivate.hashRefreshToken(token);
+      const hash2 = servicePrivate.hashRefreshToken(token);
 
       expect(hash1).toBe(hash2);
       expect(hash1).toHaveLength(64); // SHA256 produces 64 character hex string
     });
 
     it('should generate different hashes for different tokens', () => {
-      const hash1 = service['hashRefreshToken']('token1');
-      const hash2 = service['hashRefreshToken']('token2');
+      const hash1 = servicePrivate.hashRefreshToken('token1');
+      const hash2 = servicePrivate.hashRefreshToken('token2');
 
       expect(hash1).not.toBe(hash2);
     });
@@ -141,35 +142,35 @@ describe('AuthService', () => {
 
   describe('parseDurationToMs', () => {
     it('should parse milliseconds correctly', () => {
-      expect(service['parseDurationToMs']('500ms', 1000)).toBe(500);
+      expect(servicePrivate.parseDurationToMs('500ms', 1000)).toBe(500);
     });
 
     it('should parse seconds correctly', () => {
-      expect(service['parseDurationToMs']('30s', 1000)).toBe(30000);
+      expect(servicePrivate.parseDurationToMs('30s', 1000)).toBe(30000);
     });
 
     it('should parse minutes correctly', () => {
-      expect(service['parseDurationToMs']('15m', 1000)).toBe(900000);
+      expect(servicePrivate.parseDurationToMs('15m', 1000)).toBe(900000);
     });
 
     it('should parse hours correctly', () => {
-      expect(service['parseDurationToMs']('2h', 1000)).toBe(7200000);
+      expect(servicePrivate.parseDurationToMs('2h', 1000)).toBe(7200000);
     });
 
     it('should parse days correctly', () => {
-      expect(service['parseDurationToMs']('7d', 1000)).toBe(604800000);
+      expect(servicePrivate.parseDurationToMs('7d', 1000)).toBe(604800000);
     });
 
     it('should return fallback for invalid format', () => {
-      expect(service['parseDurationToMs']('invalid', 5000)).toBe(5000);
+      expect(servicePrivate.parseDurationToMs('invalid', 5000)).toBe(5000);
     });
 
     it('should return fallback for undefined', () => {
-      expect(service['parseDurationToMs'](undefined, 5000)).toBe(5000);
+      expect(servicePrivate.parseDurationToMs(undefined, 5000)).toBe(5000);
     });
 
     it('should handle numeric input', () => {
-      expect(service['parseDurationToMs'](3000, 1000)).toBe(3000);
+      expect(servicePrivate.parseDurationToMs(3000, 1000)).toBe(3000);
     });
   });
 
@@ -178,7 +179,7 @@ describe('AuthService', () => {
       const password = 'testPassword123!';
       const hash = await argon2.hash(password, { type: argon2.argon2id });
 
-      const result = await service['verifyPassword'](hash, password);
+      const result = await servicePrivate.verifyPassword(hash, password);
       expect(result).toBe(true);
     });
 
@@ -187,13 +188,13 @@ describe('AuthService', () => {
       const wrongPassword = 'wrongPassword';
       const hash = await argon2.hash(password, { type: argon2.argon2id });
 
-      const result = await service['verifyPassword'](hash, wrongPassword);
+      const result = await servicePrivate.verifyPassword(hash, wrongPassword);
       expect(result).toBe(false);
     });
 
     it('should return false for null/undefined hash', async () => {
-      const result1 = await service['verifyPassword'](null, 'password');
-      const result2 = await service['verifyPassword'](undefined, 'password');
+      const result1 = await servicePrivate.verifyPassword(null, 'password');
+      const result2 = await servicePrivate.verifyPassword(undefined, 'password');
 
       expect(result1).toBe(false);
       expect(result2).toBe(false);
@@ -203,7 +204,7 @@ describe('AuthService', () => {
       const legacyHash = '$argon2id$placeholder$dGVzdA==';
       const password = 'test';
 
-      const result = await service['verifyPassword'](legacyHash, password);
+      const result = await servicePrivate.verifyPassword(legacyHash, password);
       expect(result).toBe(true);
     });
 
@@ -211,14 +212,14 @@ describe('AuthService', () => {
       const legacyHash = '$argon2id$placeholder$dGVzdA==';
       const wrongPassword = 'wrong';
 
-      const result = await service['verifyPassword'](legacyHash, wrongPassword);
+      const result = await servicePrivate.verifyPassword(legacyHash, wrongPassword);
       expect(result).toBe(false);
     });
 
     it('should handle argon2 verification errors gracefully', async () => {
       const invalidHash = 'invalid-hash-format';
 
-      const result = await service['verifyPassword'](invalidHash, 'password');
+      const result = await servicePrivate.verifyPassword(invalidHash, 'password');
       expect(result).toBe(false);
     });
   });
@@ -404,7 +405,7 @@ describe('AuthService', () => {
   describe('refresh', () => {
     it('should refresh tokens successfully with valid token', async () => {
       const refreshToken = 'rt_validRefreshToken';
-      const hashedToken = service['hashRefreshToken'](refreshToken);
+      const hashedToken = servicePrivate.hashRefreshToken(refreshToken);
 
       const validRefreshTokenEntity = {
         ...mockRefreshToken,
@@ -568,7 +569,7 @@ describe('AuthService', () => {
       });
 
       await expect(
-        service['checkRateLimits']('192.168.1.1', 'test@example.com'),
+        servicePrivate.checkRateLimits('192.168.1.1', 'test@example.com'),
       ).resolves.not.toThrow();
 
       expect(redisService.incrementRateLimit).toHaveBeenCalledWith(
@@ -586,9 +587,9 @@ describe('AuthService', () => {
         resetTime: Date.now() + 60000,
       });
 
-      await expect(service['checkRateLimits']('192.168.1.1', 'test@example.com')).rejects.toThrow(
-        HttpException,
-      );
+      await expect(
+        servicePrivate.checkRateLimits('192.168.1.1', 'test@example.com'),
+      ).rejects.toThrow(HttpException);
     });
 
     it('should throw HttpException when IP rate limit exceeded', async () => {
@@ -596,9 +597,9 @@ describe('AuthService', () => {
         .mockResolvedValueOnce({ count: 3, remaining: 2, resetTime: Date.now() + 60000 }) // identifier OK
         .mockResolvedValueOnce({ count: 6, remaining: 0, resetTime: Date.now() + 60000 }); // IP exceeded
 
-      await expect(service['checkRateLimits']('192.168.1.1', 'test@example.com')).rejects.toThrow(
-        HttpException,
-      );
+      await expect(
+        servicePrivate.checkRateLimits('192.168.1.1', 'test@example.com'),
+      ).rejects.toThrow(HttpException);
     });
 
     it('should work without IP address', async () => {
@@ -609,7 +610,7 @@ describe('AuthService', () => {
       });
 
       await expect(
-        service['checkRateLimits'](undefined, 'test@example.com'),
+        servicePrivate.checkRateLimits(undefined, 'test@example.com'),
       ).resolves.not.toThrow();
 
       expect(redisService.incrementRateLimit).toHaveBeenCalledTimes(1);
@@ -625,13 +626,13 @@ describe('AuthService', () => {
     it('should pass when account is not locked', async () => {
       redisService.get.mockResolvedValue(null);
 
-      await expect(service['ensureNotLocked']('test@example.com')).resolves.not.toThrow();
+      await expect(servicePrivate.ensureNotLocked('test@example.com')).resolves.not.toThrow();
     });
 
     it('should throw ForbiddenException when account is locked', async () => {
       redisService.get.mockResolvedValue('1');
 
-      await expect(service['ensureNotLocked']('test@example.com')).rejects.toThrow(
+      await expect(servicePrivate.ensureNotLocked('test@example.com')).rejects.toThrow(
         ForbiddenException,
       );
     });
@@ -641,14 +642,14 @@ describe('AuthService', () => {
     it('should track failures and lock account after threshold', async () => {
       redisService.get.mockResolvedValue(4); // 4 previous failures
 
-      await service['registerFailure']('test@example.com');
+      await servicePrivate.registerFailure('test@example.com');
 
       expect(redisService.set).toHaveBeenCalledWith('auth:fail:test@example.com', 5, 600);
       expect(redisService.set).toHaveBeenCalledWith('auth:lock:test@example.com', 1, 600);
     });
 
     it('should clear failures on successful login', async () => {
-      await service['clearFailures']('test@example.com');
+      await servicePrivate.clearFailures('test@example.com');
 
       expect(redisService.delete).toHaveBeenCalledWith('auth:fail:test@example.com');
     });

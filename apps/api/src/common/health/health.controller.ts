@@ -48,10 +48,8 @@ export class HealthController {
   async getServerTime(@Headers('x-client-epoch-ms') clientEpoch?: string) {
     const serverEpoch = Date.now();
     const clientEpochNum = clientEpoch ? parseInt(clientEpoch, 10) : undefined;
-    const clockSkewMs =
-      typeof clientEpochNum === 'number' && !isNaN(clientEpochNum)
-        ? serverEpoch - clientEpochNum
-        : null;
+    const isClientEpochValid = typeof clientEpochNum === 'number' && !Number.isNaN(clientEpochNum);
+    const clockSkewMs = isClientEpochValid ? serverEpoch - clientEpochNum : null;
     return {
       serverTime: new Date(serverEpoch).toISOString(),
       epochMs: serverEpoch,

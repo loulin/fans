@@ -1,11 +1,15 @@
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import airbnbExtended from 'eslint-config-airbnb-extended';
 import globals from 'globals';
 
-const mapConfigToFiles = (configs, files) =>
-  configs.map((config) => ({
-    ...config,
-    files,
-  }));
+const tsconfigRootDir = dirname(fileURLToPath(import.meta.url));
+
+const mapConfigToFiles = (configs, files) => configs.map((config) => ({
+  ...config,
+  files,
+}));
 
 const webFiles = ['apps/web/**/*.{js,jsx,ts,tsx}', 'apps/web/**/*.d.ts'];
 const nodeFiles = [
@@ -20,6 +24,11 @@ const nodeFiles = [
   'apps/web/middleware.ts',
   'apps/web/src/app/api/**/*.{ts,tsx}',
   'apps/web/src/lib/**/*.{ts,tsx}',
+];
+const apiFiles = ['apps/api/**/*.{js,ts,cts,mts}'];
+const apiCliFiles = [
+  'apps/api/src/database/**/*.{js,ts}',
+  'apps/api/src/scripts/**/*.{js,ts}',
 ];
 const testFiles = [
   '**/*.test.{js,jsx,ts,tsx}',
@@ -84,10 +93,10 @@ export default [
         typescript: {
           alwaysTryTypes: true,
           project: [
-            './tsconfig.json', 
-            './apps/*/tsconfig.json', 
+            './tsconfig.json',
+            './apps/*/tsconfig.json',
             './packages/shared-types/tsconfig.json',
-            './packages/api-client/tsconfig.json'
+            './packages/api-client/tsconfig.json',
           ],
         },
       },
@@ -116,6 +125,15 @@ export default [
           tsx: 'never',
         },
       ],
+      'no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        {
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
+          caughtErrorsIgnorePattern: '^_',
+        },
+      ],
       'import-x/no-extraneous-dependencies': [
         'error',
         {
@@ -128,9 +146,37 @@ export default [
             '**/postcss.config.{js,ts}',
             '**/tailwind.config.{js,ts}',
             '**/next.config.{js,ts}',
+            './eslint.config.mjs',
+            './lint-staged.config.mjs',
+            './commitlint.config.mjs',
           ],
         },
       ],
+    },
+  },
+  {
+    name: 'api-overrides',
+    files: apiFiles,
+    rules: {
+      'import-x/prefer-default-export': 'off',
+      'class-methods-use-this': 'off',
+      'max-classes-per-file': ['error', 3],
+      'import-x/no-extraneous-dependencies': [
+        'error',
+        {
+          devDependencies: true,
+        },
+      ],
+      'no-restricted-syntax': 'off',
+    },
+  },
+  {
+    name: 'api-cli-overrides',
+    files: apiCliFiles,
+    rules: {
+      'no-console': 'off',
+      'n/no-process-exit': 'off',
+      camelcase: 'off',
     },
   },
   {
@@ -148,7 +194,7 @@ export default [
     files: ['**/*.ts', '**/*.tsx'],
     languageOptions: {
       parserOptions: {
-        tsconfigRootDir: new URL('.', import.meta.url).pathname,
+        tsconfigRootDir,
         projectService: true,
       },
     },

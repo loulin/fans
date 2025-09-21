@@ -6,7 +6,9 @@ import KeyvRedis from '@keyv/redis';
 @Injectable()
 export class RedisService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(RedisService.name);
+
   private sessionStore: Keyv;
+
   private cacheStore: Keyv;
 
   constructor(private configService: ConfigService) {}
@@ -178,7 +180,7 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
 
     try {
       let count = (await this.cacheStore.get(key)) || 0;
-      count++;
+      count += 1;
 
       await this.cacheStore.set(key, count, window * 1000);
 

@@ -6,7 +6,9 @@ import { HealthCheckService } from '../health/health-check.service';
 @Injectable()
 export class MonitoringService implements OnModuleInit {
   private readonly logger = new Logger(MonitoringService.name);
+
   private readonly isMonitoringEnabled: boolean;
+
   private readonly alertThresholds: any;
 
   constructor(
@@ -114,8 +116,8 @@ export class MonitoringService implements OnModuleInit {
 
   private async checkPerformanceThresholds(metrics: any) {
     // Memory usage check
-    const memoryUsage =
-      (metrics.application.memory.heapUsed / metrics.application.memory.heapTotal) * 100;
+    const { heapUsed, heapTotal } = metrics.application.memory;
+    const memoryUsage = (heapUsed / heapTotal) * 100;
     if (memoryUsage > this.alertThresholds.memoryUsage) {
       await this.sendAlert('WARNING', `High memory usage: ${memoryUsage.toFixed(1)}%`, {
         current: memoryUsage,
@@ -210,7 +212,13 @@ export class MonitoringService implements OnModuleInit {
     };
 
     // Log the alert
-    const logLevel = severity === 'CRITICAL' ? 'error' : severity === 'WARNING' ? 'warn' : 'log';
+    let logLevel: 'log' | 'warn' | 'error' = 'log';
+    if (severity === 'CRITICAL') {
+      logLevel = 'error';
+    } else if (severity === 'WARNING') {
+      logLevel = 'warn';
+    }
+
     this.logger[logLevel](`ALERT [${severity}]: ${message}`, data);
 
     // TODO: Implement external alerting

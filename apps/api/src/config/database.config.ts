@@ -1,4 +1,5 @@
 import { registerAs } from '@nestjs/config';
+import { join } from 'node:path';
 
 export default registerAs('database', () => ({
   type: 'postgres' as const,
@@ -30,9 +31,9 @@ export default registerAs('database', () => ({
       : false,
 
   // 实体配置
-  entities: [__dirname + '/../**/*.entity{.ts,.js}'],
-  migrations: [__dirname + '/../database/migrations/*{.ts,.js}'],
-  seeds: [__dirname + '/../database/seeders/*{.ts,.js}'],
+  entities: [join(__dirname, '..', '**/*.entity.{ts,js}')],
+  migrations: [join(__dirname, '..', 'database/migrations/*.{ts,js}')],
+  seeds: [join(__dirname, '..', 'database/seeders/*.{ts,js}')],
 
   // 开发配置
   synchronize:

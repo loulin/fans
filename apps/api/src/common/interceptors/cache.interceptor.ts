@@ -1,15 +1,18 @@
-import { Injectable, NestInterceptor, ExecutionContext, CallHandler } from '@nestjs/common';
+import { Injectable, NestInterceptor, ExecutionContext, CallHandler, Logger } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Observable, of } from 'rxjs';
 import { tap } from 'rxjs/operators';
+import type { Request } from 'express';
 import { RedisService } from '../redis/redis.service';
 import { CACHE_KEY_METADATA, CACHE_TTL_METADATA } from '../decorators/cache.decorator';
 
 @Injectable()
 export class CacheInterceptor implements NestInterceptor {
+  private readonly logger = new Logger(CacheInterceptor.name);
+
   constructor(
-    private redisService: RedisService,
-    private reflector: Reflector,
+    private readonly redisService: RedisService,
+    private readonly reflector: Reflector,
   ) {}
 
   async intercept(context: ExecutionContext, next: CallHandler): Promise<Observable<any>> {
@@ -20,7 +23,7 @@ export class CacheInterceptor implements NestInterceptor {
       return next.handle();
     }
 
-    const request = context.switchToHttp().getRequest();
+    const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const actualCacheKey = this.interpolateCacheKey(cacheKey, request);
 
     try {
@@ -40,12 +43,12 @@ export class CacheInterceptor implements NestInterceptor {
       );
     } catch (error) {
       // If cache fails, continue with method execution
-      console.warn('Cache interceptor error:', error);
+      this.logger.warn('Cache interceptor error', error instanceof Error ? error.stack : error);
       return next.handle();
     }
   }
 
-  private interpolateCacheKey(template: string, request: any): string {
+  private interpolateCacheKey(template: string, request: AuthenticatedRequest): string {
     let key = template;
 
     // Replace common patterns
@@ -55,18 +58,23 @@ export class CacheInterceptor implements NestInterceptor {
 
     // Replace URL parameters
     if (request.params) {
-      for (const [param, value] of Object.entries(request.params)) {
+      Object.entries(request.params).forEach(([param, value]) => {
         key = key.replace(`:${param}`, String(value));
-      }
+      });
     }
 
     // Replace query parameters
     if (request.query) {
-      for (const [param, value] of Object.entries(request.query)) {
+      Object.entries(request.query).forEach(([param, value]) => {
         key = key.replace(`{${param}}`, String(value));
-      }
+      });
     }
 
     return key;
   }
 }
+type AuthenticatedRequest = Request & {
+  user?: {
+    id?: string | number;
+  };
+};

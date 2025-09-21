@@ -1,4 +1,4 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 
 export class UserProfileDto {
   @ApiPropertyOptional({ description: '显示名称', example: 'John Doe' })

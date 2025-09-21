@@ -1,6 +1,6 @@
 import { Migration } from '@mikro-orm/migrations';
 
-export class Migration202509180001_IdentityAuthInit extends Migration {
+export class Migration202509180001IdentityAuthInit extends Migration {
   async up(): Promise<void> {
     // users
     this.addSql(`CREATE TABLE "users" (
@@ -11,7 +11,7 @@ export class Migration202509180001_IdentityAuthInit extends Migration {
       "created_at" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       "updated_at" TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );`);
-    this.addSql(`CREATE INDEX "idx_users_created_at" ON "users" ("created_at");`);
+    this.addSql('CREATE INDEX "idx_users_created_at" ON "users" ("created_at");');
 
     // auth_identities
     this.addSql(`CREATE TABLE "auth_identities" (
@@ -27,8 +27,8 @@ export class Migration202509180001_IdentityAuthInit extends Migration {
       "updated_at" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       UNIQUE ("provider", "identifier")
     );`);
-    this.addSql(`CREATE INDEX "idx_auth_user" ON "auth_identities" ("user_id");`);
-    this.addSql(`CREATE INDEX "idx_auth_provider" ON "auth_identities" ("provider");`);
+    this.addSql('CREATE INDEX "idx_auth_user" ON "auth_identities" ("user_id");');
+    this.addSql('CREATE INDEX "idx_auth_provider" ON "auth_identities" ("provider");');
 
     // user_roles
     this.addSql(`CREATE TABLE "user_roles" (
@@ -37,7 +37,7 @@ export class Migration202509180001_IdentityAuthInit extends Migration {
       "created_at" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       PRIMARY KEY("user_id", "role")
     );`);
-    this.addSql(`CREATE INDEX "idx_roles_role" ON "user_roles" ("role");`);
+    this.addSql('CREATE INDEX "idx_roles_role" ON "user_roles" ("role");');
 
     // creator_profiles
     this.addSql(`CREATE TABLE "creator_profiles" (
@@ -61,8 +61,8 @@ export class Migration202509180001_IdentityAuthInit extends Migration {
       "revoked_at" TIMESTAMPTZ,
       "created_at" TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );`);
-    this.addSql(`CREATE INDEX "idx_refresh_user" ON "refresh_tokens" ("user_id");`);
-    this.addSql(`CREATE INDEX "idx_refresh_identity" ON "refresh_tokens" ("identity_id");`);
+    this.addSql('CREATE INDEX "idx_refresh_user" ON "refresh_tokens" ("user_id");');
+    this.addSql('CREATE INDEX "idx_refresh_identity" ON "refresh_tokens" ("identity_id");');
 
     // audit_logs
     this.addSql(`CREATE TABLE "audit_logs" (
@@ -74,8 +74,8 @@ export class Migration202509180001_IdentityAuthInit extends Migration {
       "metadata" JSONB,
       "created_at" TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );`);
-    this.addSql(`CREATE INDEX "idx_audit_actor" ON "audit_logs" ("actor_user_id");`);
-    this.addSql(`CREATE INDEX "idx_audit_created_at" ON "audit_logs" ("created_at");`);
+    this.addSql('CREATE INDEX "idx_audit_actor" ON "audit_logs" ("actor_user_id");');
+    this.addSql('CREATE INDEX "idx_audit_created_at" ON "audit_logs" ("created_at");');
 
     // trigger for updated_at
     this.addSql(`
@@ -88,21 +88,21 @@ export class Migration202509180001_IdentityAuthInit extends Migration {
       $$ language 'plpgsql';
     `);
     this.addSql(
-      `CREATE TRIGGER update_users_updated_at BEFORE UPDATE ON "users" FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();`,
+      'CREATE TRIGGER update_users_updated_at BEFORE UPDATE ON "users" FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();',
     );
     this.addSql(
-      `CREATE TRIGGER update_auth_identities_updated_at BEFORE UPDATE ON "auth_identities" FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();`,
+      'CREATE TRIGGER update_auth_identities_updated_at BEFORE UPDATE ON "auth_identities" FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();',
     );
     this.addSql(
-      `CREATE TRIGGER update_creator_profiles_updated_at BEFORE UPDATE ON "creator_profiles" FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();`,
+      'CREATE TRIGGER update_creator_profiles_updated_at BEFORE UPDATE ON "creator_profiles" FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();',
     );
   }
 
   async down(): Promise<void> {
-    this.addSql(`DROP TRIGGER IF EXISTS update_creator_profiles_updated_at ON "creator_profiles";`);
-    this.addSql(`DROP TRIGGER IF EXISTS update_auth_identities_updated_at ON "auth_identities";`);
-    this.addSql(`DROP TRIGGER IF EXISTS update_users_updated_at ON "users";`);
-    this.addSql(`DROP FUNCTION IF EXISTS update_updated_at_column();`);
+    this.addSql('DROP TRIGGER IF EXISTS update_creator_profiles_updated_at ON "creator_profiles";');
+    this.addSql('DROP TRIGGER IF EXISTS update_auth_identities_updated_at ON "auth_identities";');
+    this.addSql('DROP TRIGGER IF EXISTS update_users_updated_at ON "users";');
+    this.addSql('DROP FUNCTION IF EXISTS update_updated_at_column();');
 
     this.addSql('DROP TABLE IF EXISTS "audit_logs";');
     this.addSql('DROP TABLE IF EXISTS "refresh_tokens";');

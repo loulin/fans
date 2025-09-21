@@ -18,6 +18,7 @@ export interface SystemHealthStatus {
 @Injectable()
 export class HealthCheckService {
   private readonly logger = new Logger(HealthCheckService.name);
+
   private readonly startTime = Date.now();
 
   constructor(
@@ -245,8 +246,8 @@ export class HealthCheckService {
       const metrics = await this.getPerformanceMetrics();
 
       // Memory usage threshold (80%)
-      const memoryUsage =
-        (metrics.application.memory.heapUsed / metrics.application.memory.heapTotal) * 100;
+      const { heapUsed, heapTotal } = metrics.application.memory;
+      const memoryUsage = (heapUsed / heapTotal) * 100;
       if (memoryUsage > 80) {
         await this.sendAlert('WARNING', `High memory usage: ${memoryUsage.toFixed(2)}%`, {
           memoryUsage,
@@ -272,13 +273,6 @@ export class HealthCheckService {
 
   private async sendAlert(severity: 'INFO' | 'WARNING' | 'CRITICAL', message: string, data?: any) {
     // Basic logging alert (can be extended to send emails, Slack messages, etc.)
-    const alert = {
-      severity,
-      message,
-      timestamp: new Date().toISOString(),
-      data,
-    };
-
     this.logger.warn(`ALERT [${severity}]: ${message}`, data);
 
     // TODO: Implement actual alerting mechanisms

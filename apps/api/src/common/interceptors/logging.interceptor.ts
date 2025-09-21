@@ -20,12 +20,11 @@ export class LoggingInterceptor implements NestInterceptor {
     const userAgent = request.get('user-agent') || '';
     const { ip, method, path: url } = request;
 
-    const now = Date.now();
     const startTime = performance.now();
 
     return next.handle().pipe(
       tap({
-        next: (data) => {
+        next: () => {
           const endTime = performance.now();
           const duration = Math.round(endTime - startTime);
           const { statusCode } = response;
@@ -38,7 +37,7 @@ export class LoggingInterceptor implements NestInterceptor {
           if (statusCode >= 400) {
             this.logger.warn(logLine);
           } else {
-            console.log(logLine);
+            this.logger.log(logLine);
           }
         },
         error: (error) => {
