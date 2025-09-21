@@ -7,7 +7,14 @@ import { z } from 'zod';
  * - Password: 8-128 characters
  */
 export const loginSchema = z.object({
-  email: z.string().min(1, '邮箱不能为空').email('请输入有效的邮箱地址').toLowerCase().trim(),
+  email: z
+    .string()
+    .trim()
+    .min(1, '邮箱不能为空')
+    .refine((val) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val), {
+      message: '请输入有效的邮箱地址',
+    })
+    .transform((val) => val.toLowerCase()),
   password: z.string().min(8, '密码至少需要8个字符').max(128, '密码不能超过128个字符'),
 });
 
@@ -16,7 +23,14 @@ export const loginSchema = z.object({
  */
 export const registerSchema = z
   .object({
-    email: z.string().min(1, '邮箱不能为空').email('请输入有效的邮箱地址').toLowerCase().trim(),
+    email: z
+      .string()
+      .trim()
+      .min(1, '邮箱不能为空')
+      .refine((val) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val), {
+        message: '请输入有效的邮箱地址',
+      })
+      .transform((val) => val.toLowerCase()),
     password: z
       .string()
       .min(8, '密码至少需要8个字符')
@@ -37,7 +51,14 @@ export const registerSchema = z
  * Password reset request schema
  */
 export const passwordResetRequestSchema = z.object({
-  email: z.string().min(1, '邮箱不能为空').email('请输入有效的邮箱地址').toLowerCase().trim(),
+  email: z
+    .string()
+    .trim()
+    .min(1, '邮箱不能为空')
+    .refine((val) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val), {
+      message: '请输入有效的邮箱地址',
+    })
+    .transform((val) => val.toLowerCase()),
 });
 
 /**
@@ -67,7 +88,13 @@ export const passwordResetSchema = z
 export const profileUpdateSchema = z.object({
   displayName: z.string().min(1, '显示名称不能为空').max(50, '显示名称不能超过50个字符').trim(),
   bio: z.string().max(500, '个人简介不能超过500个字符').optional(),
-  avatar: z.string().url('请输入有效的头像URL').optional().or(z.literal('')),
+  avatar: z
+    .string()
+    .refine((val) => val === '' || /^https?:\/\/.+\..+/.test(val), {
+      message: '请输入有效的头像URL',
+    })
+    .optional()
+    .or(z.literal('')),
 });
 
 // Type exports for form data

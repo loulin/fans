@@ -85,6 +85,7 @@ storybook-static
 tmp/
 temp/
 apps/web/test-results/
+apps/api/test-results/
 
 # Editor directories and files
 .vscode/

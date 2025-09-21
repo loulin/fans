@@ -89,9 +89,10 @@ async function refreshAccessToken(): Promise<string | NextResponse | null> {
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { path: string[] } },
+  { params }: { params: Promise<{ path: string[] }> },
 ): Promise<NextResponse> {
-  const path = params.path.join('/');
+  const resolvedParams = await params;
+  const path = resolvedParams.path.join('/');
   const at = await getAccessTokenFromCookie();
   const base = apiBase();
   const shouldIncludeBody = !['GET', 'HEAD'].includes(req.method);
