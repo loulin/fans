@@ -46,6 +46,5 @@ ENV NODE_ENV=development \
     WATCHPACK_POLLING=true
 # 把源代码放进镜像，实际运行时会被 volume 覆盖，确保首次也能启动
 COPY . .
-RUN chmod +x ./apps/api/docker-entrypoint.sh
 EXPOSE 3001
-CMD ["./apps/api/docker-entrypoint.sh"]
+CMD ["sh", "-c", "pnpm -C apps/api dev"]

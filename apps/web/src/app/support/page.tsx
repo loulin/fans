@@ -4,14 +4,12 @@ import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { Navigation } from '@/components/layout/Navigation';
 import { ErrorCard } from '@/components/ui/ErrorCard';
 import { LoadingCard } from '@/components/ui/LoadingSpinner';
 import { useUser } from '@/lib/hooks/useUser';
 
 export default function SupportPage() {
-  const { user, roles, hasRole, loading, error, logout, sessionNotice, acknowledgeSessionNotice } =
-    useUser();
+  const { user, hasRole, loading, error } = useUser();
   const router = useRouter();
 
   useEffect(() => {
@@ -67,17 +65,5 @@ export default function SupportPage() {
     content = <LoadingCard message='正在检测权限...' />;
   }
 
-  return (
-    <div className='min-h-screen bg-gray-50'>
-      <Navigation
-        userDisplayName={user?.profile?.displayName ?? (user ? `用户 ${user.id}` : undefined)}
-        onLogout={logout}
-        logoutLoading={loading}
-        roles={roles}
-        sessionNotice={sessionNotice}
-        onSessionNoticeDismiss={acknowledgeSessionNotice}
-      />
-      <main className='mx-auto max-w-3xl px-4 py-10'>{content}</main>
-    </div>
-  );
+  return <div className='space-y-6'>{content}</div>;
 }

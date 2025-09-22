@@ -9,12 +9,6 @@ import OrdersPage from '../orders/page';
 import ProfilePage from '../profile/page';
 import DashboardPage from '../dashboard/page';
 
-jest.mock('@/components/layout/Navigation', () => ({
-  Navigation: ({ children }: { children?: React.ReactNode }) => (
-    <div data-testid='navigation'>{children}</div>
-  ),
-}));
-
 const replace = jest.fn();
 
 jest.mock('next/navigation', () => ({
@@ -34,7 +28,7 @@ const baseState = {
   logout: jest.fn().mockResolvedValue(undefined),
   refresh: jest.fn(),
   roles: [],
-  hasRole: (role: string) => false,
+  hasRole: (_role: string) => false,
   sessionNotice: false,
   acknowledgeSessionNotice: jest.fn(),
 };
@@ -70,7 +64,6 @@ describe('Role protected pages', () => {
     render(<ProjectsPage />);
 
     expect(await screen.findByText('项目控制中心')).toBeInTheDocument();
-    expect(screen.getByTestId('navigation')).toBeInTheDocument();
   });
 
   it('blocks analytics page for non creators', async () => {

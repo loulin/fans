@@ -24,7 +24,10 @@ const customJestConfig = {
   collectCoverageFrom: [
     'src/lib/hooks/useUser.ts',
     'src/lib/api/user.ts',
-    'src/components/layout/Navigation.tsx',
+    'src/components/layout/Layout.tsx',
+    'src/components/ui/Card.tsx',
+    'src/components/ui/PageHeader.tsx',
+    'src/components/ui/DataList.tsx',
     'src/app/403/page.tsx',
     'src/app/analytics/page.tsx',
     'src/app/discover/page.tsx',

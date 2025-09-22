@@ -6,8 +6,11 @@ import { POST as postUpgrade } from '../roles/upgrade/route';
 jest.mock('next/server', () => {
   class MockNextResponse {
     private readonly body: unknown;
+
     public readonly status: number;
-    public readonly __headers = new Map<string, string>();
+
+    private readonly internalHeaders = new Map<string, string>();
+
     public readonly headers: {
       set: (key: string, value: string) => void;
       get: (key: string) => string | null;
@@ -18,9 +21,9 @@ jest.mock('next/server', () => {
       this.status = init?.status ?? 200;
       this.headers = {
         set: (key: string, value: string) => {
-          this.__headers.set(key.toLowerCase(), value);
+          this.internalHeaders.set(key.toLowerCase(), value);
         },
-        get: (key: string) => this.__headers.get(key.toLowerCase()) ?? null,
+        get: (key: string) => this.internalHeaders.get(key.toLowerCase()) ?? null,
       };
     }
 
@@ -86,7 +89,7 @@ describe('session user route', () => {
     const response = await getSessionUser();
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ id: 1, roles: ['fan'] });
-    expect((response as any).__headers.get('x-session-rotated')).toBe('true');
+    expect((response as any).headers.get('x-session-rotated')).toBe('true');
   });
 });
 
@@ -212,6 +215,6 @@ describe('role upgrade route', () => {
     } as any);
     expect(response.status).toBe(201);
     expect(await response.json()).toEqual({ id: 1, status: 'submitted' });
-    expect((response as any).__headers.get('x-session-rotated')).toBe('true');
+    expect((response as any).headers.get('x-session-rotated')).toBe('true');
   });
 });

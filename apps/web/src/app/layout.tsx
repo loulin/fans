@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import type { ReactNode } from 'react';
+
+import { Layout } from '@/components/layout';
 import './globals.css';
 
 const inter = Inter({
@@ -61,7 +63,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang='zh-CN' className={inter.variable}>
       <body className={`${inter.className} antialiased`}>
-        <div id='root'>{children}</div>
+        <Layout>{children}</Layout>
       </body>
     </html>
   );

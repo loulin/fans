@@ -5,7 +5,6 @@ import { useState, type FormEvent } from 'react';
 
 import LoadingButton from '../../components/LoadingButton';
 import { UserProfile } from '../../components/dashboard/UserProfile';
-import { Navigation } from '../../components/layout/Navigation';
 import { ErrorCard } from '../../components/ui/ErrorCard';
 import { LoadingCard } from '../../components/ui/LoadingSpinner';
 import { useUser } from '../../lib/hooks/useUser';
@@ -143,17 +142,7 @@ function CreatorUpgradeCallout({
 }
 
 export default function DashboardPage() {
-  const {
-    user,
-    loading,
-    error,
-    logout,
-    refresh,
-    roles,
-    hasRole,
-    sessionNotice,
-    acknowledgeSessionNotice,
-  } = useUser();
+  const { user, loading, error, refresh, roles, hasRole } = useUser();
 
   if (error?.code === 'UNAUTHORIZED') {
     return (
@@ -170,104 +159,87 @@ export default function DashboardPage() {
   const isFan = hasRole('fan');
 
   return (
-    <div className='min-h-screen bg-gray-50'>
-      <Navigation
-        userDisplayName={displayName}
-        onLogout={logout}
-        logoutLoading={loading}
-        roles={roles}
-        sessionNotice={sessionNotice}
-        onSessionNoticeDismiss={acknowledgeSessionNotice}
-      />
+    <div className='space-y-6'>
+      <div>
+        <h1 className='text-3xl font-bold text-gray-900'>
+          {isCreator ? '创作者工作台' : '个人控制中心'}
+        </h1>
+        <p className='mt-2 text-gray-600'>
+          {isCreator
+            ? '查看创作数据、管理项目，与粉丝保持联系。'
+            : '掌控账户信息，体验粉丝与创作者的双重乐趣。'}
+        </p>
+      </div>
 
-      <main className='mx-auto max-w-7xl py-6 sm:px-6 lg:px-8'>
-        <div className='px-4 py-6 sm:px-0'>
-          <div className='mb-8'>
-            <h1 className='text-3xl font-bold text-gray-900'>
-              {isCreator ? '创作者工作台' : '个人控制中心'}
-            </h1>
-            <p className='mt-2 text-gray-600'>
-              {isCreator
-                ? '查看创作数据、管理项目，与粉丝保持联系。'
-                : '掌控账户信息，体验粉丝与创作者的双重乐趣。'}
-            </p>
+      {loading && <LoadingCard message='正在加载用户信息...' />}
+
+      {error && error.code !== 'UNAUTHORIZED' && <ErrorCard error={error} onRetry={refresh} />}
+
+      {user && !loading && (
+        <>
+          <UserProfile user={user} roles={roles} onRefresh={refresh} />
+
+          {!isCreator && isFan && (
+            <CreatorUpgradeCallout defaultDisplayName={displayName} onSuccess={refresh} />
+          )}
+
+          <div className='rounded-lg border border-gray-200 bg-white p-6 shadow-sm'>
+            <h2 className='text-xl font-semibold text-gray-900'>快捷入口</h2>
+            <p className='mt-1 text-sm text-gray-500'>根据你的角色组合为你推荐的常用操作。</p>
+            <div className='mt-4 grid gap-4 md:grid-cols-3'>
+              {isCreator && (
+                <Link
+                  href='/projects'
+                  className='rounded-lg border border-gray-200 p-4 transition-colors hover:border-primary-200 hover:bg-primary-50'
+                >
+                  <h3 className='font-medium text-gray-900'>发布新项目</h3>
+                  <p className='mt-1 text-sm text-gray-600'>快速创建众筹或增值服务项目</p>
+                </Link>
+              )}
+              {isFan && (
+                <Link
+                  href='/discover'
+                  className='rounded-lg border border-gray-200 p-4 transition-colors hover:border-primary-200 hover:bg-primary-50'
+                >
+                  <h3 className='font-medium text-gray-900'>发现创作者</h3>
+                  <p className='mt-1 text-sm text-gray-600'>探索正在预热的创意项目</p>
+                </Link>
+              )}
+              <Link
+                href='/orders'
+                className='rounded-lg border border-gray-200 p-4 transition-colors hover:border-primary-200 hover:bg-primary-50'
+              >
+                <h3 className='font-medium text-gray-900'>我的订单</h3>
+                <p className='mt-1 text-sm text-gray-600'>查看支持记录与项目进度</p>
+              </Link>
+              <Link
+                href='/profile'
+                className='rounded-lg border border-gray-200 p-4 transition-colors hover:border-primary-200 hover:bg-primary-50'
+              >
+                <h3 className='font-medium text-gray-900'>完善资料</h3>
+                <p className='mt-1 text-sm text-gray-600'>补充个人介绍，让粉丝更了解你</p>
+              </Link>
+            </div>
           </div>
 
-          <div className='space-y-6'>
-            {loading && <LoadingCard message='正在加载用户信息...' />}
-
-            {error && error.code !== 'UNAUTHORIZED' && (
-              <ErrorCard error={error} onRetry={refresh} />
-            )}
-
-            {user && !loading && (
-              <>
-                <UserProfile user={user} roles={roles} onRefresh={refresh} />
-
-                {!isCreator && isFan && (
-                  <CreatorUpgradeCallout defaultDisplayName={displayName} onSuccess={refresh} />
-                )}
-
-                <div className='rounded-lg border border-gray-200 bg-white p-6 shadow-sm'>
-                  <h2 className='text-xl font-semibold text-gray-900'>快捷入口</h2>
-                  <p className='mt-1 text-sm text-gray-500'>根据你的角色组合为你推荐的常用操作。</p>
-                  <div className='mt-4 grid gap-4 md:grid-cols-3'>
-                    {isCreator && (
-                      <Link
-                        href='/projects'
-                        className='rounded-lg border border-gray-200 p-4 transition-colors hover:border-primary-200 hover:bg-primary-50'
-                      >
-                        <h3 className='font-medium text-gray-900'>发布新项目</h3>
-                        <p className='mt-1 text-sm text-gray-600'>快速创建众筹或增值服务项目</p>
-                      </Link>
-                    )}
-                    {isFan && (
-                      <Link
-                        href='/discover'
-                        className='rounded-lg border border-gray-200 p-4 transition-colors hover:border-primary-200 hover:bg-primary-50'
-                      >
-                        <h3 className='font-medium text-gray-900'>发现创作者</h3>
-                        <p className='mt-1 text-sm text-gray-600'>探索正在预热的创意项目</p>
-                      </Link>
-                    )}
-                    <Link
-                      href='/orders'
-                      className='rounded-lg border border-gray-200 p-4 transition-colors hover:border-primary-200 hover:bg-primary-50'
-                    >
-                      <h3 className='font-medium text-gray-900'>我的订单</h3>
-                      <p className='mt-1 text-sm text-gray-600'>查看支持记录与项目进度</p>
-                    </Link>
-                    <Link
-                      href='/profile'
-                      className='rounded-lg border border-gray-200 p-4 transition-colors hover:border-primary-200 hover:bg-primary-50'
-                    >
-                      <h3 className='font-medium text-gray-900'>完善资料</h3>
-                      <p className='mt-1 text-sm text-gray-600'>补充个人介绍，让粉丝更了解你</p>
-                    </Link>
-                  </div>
-                </div>
-
-                <div className='rounded-lg border border-gray-200 bg-white p-6 text-center shadow-sm text-gray-500'>
-                  <svg
-                    className='mx-auto mb-4 h-12 w-12 text-gray-300'
-                    fill='none'
-                    stroke='currentColor'
-                    viewBox='0 0 24 24'
-                  >
-                    <path
-                      strokeLinecap='round'
-                      strokeLinejoin='round'
-                      strokeWidth={2}
-                      d='M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z'
-                    />
-                  </svg>
-                  <p>最新动态即将上线，敬请期待～</p>
-                </div>
-              </>
-            )}
+          <div className='rounded-lg border border-gray-200 bg-white p-6 text-center text-gray-500 shadow-sm'>
+            <svg
+              className='mx-auto mb-4 h-12 w-12 text-gray-300'
+              fill='none'
+              stroke='currentColor'
+              viewBox='0 0 24 24'
+            >
+              <path
+                strokeLinecap='round'
+                strokeLinejoin='round'
+                strokeWidth={2}
+                d='M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z'
+              />
+            </svg>
+            <p>最新动态即将上线，敬请期待～</p>
           </div>
-        </div>
-      </main>
+        </>
+      )}
     </div>
   );
 }

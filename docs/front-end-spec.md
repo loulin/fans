@@ -204,9 +204,76 @@ graph TD
 
 ## 组件设计系统
 
-**技术方案：** 基于Tailwind CSS的轻量级组件库
+**技术方案：** 基于 Tailwind CSS 的轻量级组件库，结合移动优先断点策略。
 
-### 核心组件
+### 布局与导航系统
+
+#### Layout Shell
+
+- 结构：`<aside>` 侧边导航 + `<main>` 内容区域 + 可选 `<footer>` 底部 Tab。
+- 断点：`lg ≥ 1024px` 固定侧栏；`md 768–1023px` 默认移动布局，`>=900px` 出现可折叠抽屉；`sm < 768px` 底部 Tab 常驻。
+- 交互：汉堡按钮打开抽屉，Esc/遮罩关闭并将焦点返回；抽屉支持键盘循环焦点。
+- 可配置：`Layout.NavigationItem`（`id`, `label`, `icon`, `href`, `roles`），`variant="sidebar|tab"` 控制渲染渠道。
+- 源码：`apps/web/src/components/layout/Layout.tsx`
+- 导航配置：`apps/web/src/components/layout/navigation.ts`
+
+#### Sidebar Navigation
+
+- 创作者默认项：Dashboard / Projects / Orders / Analytics / Profile。
+- 粉丝默认项：Discover / Favorites / Orders / Profile；同时具备多角色时按优先级去重合并。
+- 状态：默认、hover、active、disabled；active 使用主色底边 + 字体加粗。
+- 反馈：角色更新后展示横幅提示刷新导航，按钮文案“我已知晓”。
+
+#### Mobile Tab Bar
+
+- Tab 欄项目：`首页(/discover)`、`创作(/dashboard)`、`关注(/favorites)`、`订单(/orders/fan)`、`我的(/profile)`。
+- 图标：采用线性 24px 图标，激活态填充主色 `#FF6B35`，其余使用 60% 不透明度文字色。
+- 行为：保留点击反馈（縮放 95% + 阴影淡出），长按触发 Haptic（移动原型）。
+- 无障碍：Tab 以 `role="tablist"` + `aria-current="page"` 标记；底部高度 64px，命中区 ≥ 48px。
+
+### 通用复合组件
+
+#### Card
+
+- 插槽：`header`（标题、副标题、操作）、`actions`（按钮组）、`content`（主体）。
+- 视觉：浅色背景 `#FFFFFF`，阴影 `0 12px 24px rgba(17,24,39,0.08)`，圆角 16px；移动端内边距 16px，桌面端 24px。
+- 变体：默认、强调（背景 `#FFF5EF`）、无边框；卡片可通过 `size="sm|md|lg"` 调整密度。
+- 状态：默认、loading（骨架占位）、empty（插画 + 引导文案）、error（错误提示条）。
+
+#### PageHeader
+
+- 结构：左侧返回/面包屑 + 标题 + 描述，右侧操作按钮区。
+- 响应式：`<768px` 顶部贴合，返回按钮吸附左侧；`>=768px` 描述行内展示，操作按钮右对齐。
+- 辅助功能：返回按钮支持键盘 Enter/Space，提供 `aria-label`；标题使用语义化 `<h1>`。
+- 变体：标准页头、分段页头（含 Tab）、空态页头（内置插图）。
+
+#### DataList
+
+- 模式：`table`（桌面默认）与 `card`（移动默认）；支持 `viewMode` 切换并记忆用户偏好。
+- 字段：`title`、`owner`、`status`、`progress`、`price`、`target`、`timeRemaining`、`cta`，状态标签映射“草稿中/预售中/已达成/未达标”。
+- 功能：分页（默认 10 条，可配置）、排序（默认按 status→progress，支持切换 timeRemaining）、空态与加载骨架、错误态重试。
+- 可访问性：表格模式使用 `<table>`，包含 `<caption>`；卡片模式提供朗读顺序，按钮附 `aria-label` 描述 CTA。
+- 源码：`apps/web/src/components/ui/DataList.tsx`
+
+#### 核心组件 API
+
+| 组件         | 关键 Props                                                                                                                                          | 说明                                                        |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `Layout`     | `roles?: ('creator'\|'fan')[]`、`children`                                                                                                          | 根据角色动态渲染侧栏/底部导航，含 session notice 与登出动作 |
+| `Card`       | `variant?: 'default'\|'emphasis'\|'borderless'`、`size?: 'sm'\|'md'\|'lg'`、`loading`、`emptyState`                                                 | 统一卡片容器，提供骨架/空态与组合式插槽                     |
+| `PageHeader` | `title`、`description?`、`backHref?/onBack?`、`backLabel?`、`actions?`、`status?`                                                                   | 顶部页头，含返回按钮、说明与状态通知条                      |
+| `DataList`   | `items: DataListItem[]`、`viewMode?`、`onViewModeChange?`、`sortKey?`、`onSortChange?`、`pageSize?`、`persona?`、`onPaginationChange?`、`onAction?` | 表格/卡片双视图列表，集成排序、分页与空态                   |
+
+> 详细类型定义参考：`apps/web/src/components/ui/Card.tsx`、`PageHeader.tsx`、`DataList.tsx`
+
+#### UI Gallery（开发调试）
+
+- 位置：`apps/web/src/app/(dev-only)/ui-gallery/page.tsx`
+- 特性：仅在本地或设置 `NEXT_PUBLIC_ENABLE_UI_GALLERY=true` 时可访问，生产默认 `notFound()`。
+- 内容：展示 Layout、Card、PageHeader、DataList 样式及交互，便于核对视觉与响应式结果。
+- 示例数据来源：`apps/web/src/data/mock-projects.ts`
+
+### 业务核心组件
 
 **ProjectCard（项目卡片）**
 
