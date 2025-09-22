@@ -14,3 +14,8 @@ if (typeof window !== 'undefined' && !window.matchMedia) {
     dispatchEvent: () => false,
   });
 }
+
+if (typeof Element !== 'undefined' && !Element.prototype.getAnimations) {
+  // Prevent Headless UI from installing its own warning-producing polyfill
+  Element.prototype.getAnimations = () => [];
+}

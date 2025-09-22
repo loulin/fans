@@ -135,6 +135,34 @@ function clampPage(page: number, pageCount: number): number {
 
 const SKELETON_PLACEHOLDERS = ['alpha', 'beta', 'gamma'];
 
+function useMediaQuery(query: string): boolean {
+  const [matches, setMatches] = useState<boolean>(() => {
+    /* istanbul ignore next */
+    if (typeof window === 'undefined') {
+      return false;
+    }
+    return window.matchMedia(query).matches;
+  });
+
+  useEffect(() => {
+    /* istanbul ignore next */
+    if (typeof window === 'undefined') {
+      return undefined;
+    }
+
+    const mediaList = window.matchMedia(query);
+    const listener = (event: MediaQueryListEvent) => setMatches(event.matches);
+
+    // Ensure hydration consistency
+    setMatches(mediaList.matches);
+
+    mediaList.addEventListener('change', listener);
+    return () => mediaList.removeEventListener('change', listener);
+  }, [query]);
+
+  return matches;
+}
+
 function DataListSkeleton() {
   return (
     <div className='space-y-3 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm'>
@@ -314,6 +342,9 @@ export function DataList({
   };
 
   const emptyCopy = getEmptyCopy(persona, emptyMessageOverride);
+  const isDesktop = useMediaQuery('(min-width: 768px)');
+  const showTableView = isDesktop && effectiveViewMode === 'table';
+  const showCardView = !isDesktop || effectiveViewMode === 'card';
 
   return (
     <div className='flex flex-col gap-4'>
@@ -369,42 +400,116 @@ export function DataList({
 
       {!loading && paginatedItems.length > 0 && (
         <>
-          <div className={clsx(effectiveViewMode === 'card' && 'hidden md:block')}>
-            <table className='hidden min-w-full divide-y divide-slate-200 overflow-hidden rounded-2xl bg-white text-sm shadow-sm md:table'>
-              <thead className='bg-slate-50 text-left text-xs uppercase tracking-wide text-secondary-500'>
-                <tr>
-                  <th scope='col' className='px-6 py-3'>
-                    项目
-                  </th>
-                  <th scope='col' className='px-6 py-3'>
-                    创作者
-                  </th>
-                  <th scope='col' className='px-6 py-3'>
-                    状态
-                  </th>
-                  <th scope='col' className='px-6 py-3'>
-                    达成率
-                  </th>
-                  <th scope='col' className='px-6 py-3 text-right'>
-                    单价
-                  </th>
-                  <th scope='col' className='px-6 py-3 text-right'>
-                    目标件数
-                  </th>
-                  <th scope='col' className='px-6 py-3 text-right'>
-                    剩余时间
-                  </th>
-                  <th scope='col' className='px-6 py-3 text-right'>
-                    操作
-                  </th>
-                </tr>
-              </thead>
-              <tbody className='divide-y divide-slate-100 bg-white text-secondary-700'>
-                {paginatedItems.map((item) => (
-                  <tr key={item.id} className='hover:bg-slate-50'>
-                    <td className='px-6 py-4 font-medium text-secondary-900'>{item.title}</td>
-                    <td className='px-6 py-4'>{item.owner}</td>
-                    <td className='px-6 py-4'>
+          {showTableView && (
+            <div className='hidden md:block' data-testid='datalist-table-wrapper'>
+              <table
+                className='hidden min-w-full divide-y divide-slate-200 overflow-hidden rounded-2xl bg-white text-sm shadow-sm md:table'
+                data-testid='datalist-table'
+              >
+                <caption className='sr-only'>项目列表表格视图</caption>
+                <thead className='bg-slate-50 text-left text-xs uppercase tracking-wide text-secondary-500'>
+                  <tr>
+                    <th scope='col' className='px-6 py-3'>
+                      项目
+                    </th>
+                    <th scope='col' className='px-6 py-3'>
+                      创作者
+                    </th>
+                    <th scope='col' className='px-6 py-3'>
+                      状态
+                    </th>
+                    <th scope='col' className='px-6 py-3'>
+                      达成率
+                    </th>
+                    <th scope='col' className='px-6 py-3 text-right'>
+                      单价
+                    </th>
+                    <th scope='col' className='px-6 py-3 text-right'>
+                      目标件数
+                    </th>
+                    <th scope='col' className='px-6 py-3 text-right'>
+                      剩余时间
+                    </th>
+                    <th scope='col' className='px-6 py-3 text-right'>
+                      操作
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className='divide-y divide-slate-100 bg-white text-secondary-700'>
+                  {paginatedItems.map((item) => (
+                    <tr key={item.id} className='hover:bg-slate-50'>
+                      <td className='px-6 py-4 font-medium text-secondary-900'>{item.title}</td>
+                      <td className='px-6 py-4'>{item.owner}</td>
+                      <td className='px-6 py-4'>
+                        <span
+                          className={clsx(
+                            'inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold',
+                            STATUS_STYLES[item.status],
+                          )}
+                        >
+                          {STATUS_LABELS[item.status]}
+                        </span>
+                      </td>
+                      <td className='px-6 py-4'>
+                        <div className='flex flex-col gap-2'>
+                          <div className='flex items-center justify-between text-xs text-secondary-400'>
+                            <span>{formatProgress(item.progress)}</span>
+                            <span>{item.progress >= 100 ? '已满' : '进行中'}</span>
+                          </div>
+                          <div className='h-2 w-full rounded-full bg-slate-100'>
+                            <div
+                              className='h-2 rounded-full bg-primary-500 transition-all'
+                              style={{ width: `${Math.min(100, Math.max(0, item.progress))}%` }}
+                              role='progressbar'
+                              aria-label='达成率进度条'
+                              aria-valuenow={Math.round(item.progress)}
+                              aria-valuemin={0}
+                              aria-valuemax={100}
+                            />
+                          </div>
+                        </div>
+                      </td>
+                      <td className='px-6 py-4 text-right font-medium'>
+                        {formatPrice(item.price)}
+                      </td>
+                      <td className='px-6 py-4 text-right'>{item.target.toLocaleString()}</td>
+                      <td className='px-6 py-4 text-right'>
+                        {item.timeRemainingLabel ?? formatTimeRemaining(item.timeRemainingHours)}
+                      </td>
+                      <td className='px-6 py-4 text-right'>
+                        <button
+                          type='button'
+                          onClick={() => onAction?.(item)}
+                          className='inline-flex items-center justify-center rounded-full border border-primary-200 px-3 py-1.5 text-xs font-medium text-primary-700 transition hover:bg-primary-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500'
+                        >
+                          {CTA_LABELS[item.cta]}
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {showCardView && (
+            <div
+              className={clsx(
+                'space-y-4',
+                effectiveViewMode === 'card'
+                  ? 'md:grid md:grid-cols-2 md:gap-4 xl:grid-cols-3 xl:gap-6'
+                  : 'md:hidden',
+              )}
+              data-testid='datalist-card-list'
+            >
+              {paginatedItems.map((item) => (
+                <Card key={item.id} size='md' variant='default'>
+                  <CardHeader className='space-y-3'>
+                    <div className='flex items-start justify-between gap-3'>
+                      <div>
+                        <CardTitle className='text-lg'>{item.title}</CardTitle>
+                        <CardDescription>{item.owner}</CardDescription>
+                      </div>
                       <span
                         className={clsx(
                           'inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold',
@@ -413,116 +518,60 @@ export function DataList({
                       >
                         {STATUS_LABELS[item.status]}
                       </span>
-                    </td>
-                    <td className='px-6 py-4'>
-                      <div className='flex flex-col gap-2'>
-                        <div className='flex items-center justify-between text-xs text-secondary-400'>
-                          <span>{formatProgress(item.progress)}</span>
-                          <span>{item.progress >= 100 ? '已满' : '进行中'}</span>
-                        </div>
-                        <div className='h-2 w-full rounded-full bg-slate-100'>
-                          <div
-                            className='h-2 rounded-full bg-primary-500 transition-all'
-                            style={{ width: `${Math.min(100, Math.max(0, item.progress))}%` }}
-                            role='progressbar'
-                            aria-label='达成率进度条'
-                            aria-valuenow={Math.round(item.progress)}
-                            aria-valuemin={0}
-                            aria-valuemax={100}
-                          />
-                        </div>
-                      </div>
-                    </td>
-                    <td className='px-6 py-4 text-right font-medium'>{formatPrice(item.price)}</td>
-                    <td className='px-6 py-4 text-right'>{item.target.toLocaleString()}</td>
-                    <td className='px-6 py-4 text-right'>
-                      {item.timeRemainingLabel ?? formatTimeRemaining(item.timeRemainingHours)}
-                    </td>
-                    <td className='px-6 py-4 text-right'>
-                      <button
-                        type='button'
-                        onClick={() => onAction?.(item)}
-                        className='inline-flex items-center justify-center rounded-full border border-primary-200 px-3 py-1.5 text-xs font-medium text-primary-700 transition hover:bg-primary-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500'
-                      >
-                        {CTA_LABELS[item.cta]}
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <div className={clsx('space-y-4 md:hidden', effectiveViewMode === 'table' && 'hidden')}>
-            {paginatedItems.map((item) => (
-              <Card key={item.id} size='md' variant='default'>
-                <CardHeader className='space-y-3'>
-                  <div className='flex items-start justify-between gap-3'>
+                    </div>
                     <div>
-                      <CardTitle className='text-lg'>{item.title}</CardTitle>
-                      <CardDescription>{item.owner}</CardDescription>
+                      <div className='flex items-center justify-between text-xs text-secondary-400'>
+                        <span>{formatProgress(item.progress)}</span>
+                        <span>{item.progress >= 100 ? '已满' : '进行中'}</span>
+                      </div>
+                      <div className='mt-1 h-2 w-full rounded-full bg-slate-100'>
+                        <div
+                          className='h-2 rounded-full bg-primary-500 transition-all'
+                          style={{ width: `${Math.min(100, Math.max(0, item.progress))}%` }}
+                          role='progressbar'
+                          aria-label='达成率进度条'
+                          aria-valuenow={Math.round(item.progress)}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                        />
+                      </div>
                     </div>
-                    <span
-                      className={clsx(
-                        'inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold',
-                        STATUS_STYLES[item.status],
-                      )}
+                  </CardHeader>
+
+                  <CardContent className='flex flex-col gap-3 text-sm'>
+                    <div className='flex items-center justify-between'>
+                      <span className='text-secondary-500'>单价</span>
+                      <span className='font-medium text-secondary-900'>
+                        {formatPrice(item.price)}
+                      </span>
+                    </div>
+                    <div className='flex items-center justify-between'>
+                      <span className='text-secondary-500'>目标件数</span>
+                      <span className='font-medium text-secondary-900'>
+                        {item.target.toLocaleString()}
+                      </span>
+                    </div>
+                    <div className='flex items-center justify-between'>
+                      <span className='text-secondary-500'>剩余时间</span>
+                      <span className='font-medium text-secondary-900'>
+                        {item.timeRemainingLabel ?? formatTimeRemaining(item.timeRemainingHours)}
+                      </span>
+                    </div>
+                  </CardContent>
+
+                  <CardActions>
+                    <button
+                      type='button'
+                      onClick={() => onAction?.(item)}
+                      className='inline-flex flex-1 items-center justify-center rounded-full bg-primary-600 px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500'
                     >
-                      {STATUS_LABELS[item.status]}
-                    </span>
-                  </div>
-                  <div>
-                    <div className='flex items-center justify-between text-xs text-secondary-400'>
-                      <span>{formatProgress(item.progress)}</span>
-                      <span>{item.progress >= 100 ? '已满' : '进行中'}</span>
-                    </div>
-                    <div className='mt-1 h-2 w-full rounded-full bg-slate-100'>
-                      <div
-                        className='h-2 rounded-full bg-primary-500 transition-all'
-                        style={{ width: `${Math.min(100, Math.max(0, item.progress))}%` }}
-                        role='progressbar'
-                        aria-label='达成率进度条'
-                        aria-valuenow={Math.round(item.progress)}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                      />
-                    </div>
-                  </div>
-                </CardHeader>
-
-                <CardContent className='flex flex-col gap-3 text-sm'>
-                  <div className='flex items-center justify-between'>
-                    <span className='text-secondary-500'>单价</span>
-                    <span className='font-medium text-secondary-900'>
-                      {formatPrice(item.price)}
-                    </span>
-                  </div>
-                  <div className='flex items-center justify-between'>
-                    <span className='text-secondary-500'>目标件数</span>
-                    <span className='font-medium text-secondary-900'>
-                      {item.target.toLocaleString()}
-                    </span>
-                  </div>
-                  <div className='flex items-center justify-between'>
-                    <span className='text-secondary-500'>剩余时间</span>
-                    <span className='font-medium text-secondary-900'>
-                      {item.timeRemainingLabel ?? formatTimeRemaining(item.timeRemainingHours)}
-                    </span>
-                  </div>
-                </CardContent>
-
-                <CardActions>
-                  <button
-                    type='button'
-                    onClick={() => onAction?.(item)}
-                    className='inline-flex flex-1 items-center justify-center rounded-full bg-primary-600 px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500'
-                  >
-                    {CTA_LABELS[item.cta]}
-                  </button>
-                </CardActions>
-              </Card>
-            ))}
-          </div>
+                      {CTA_LABELS[item.cta]}
+                    </button>
+                  </CardActions>
+                </Card>
+              ))}
+            </div>
+          )}
         </>
       )}
 

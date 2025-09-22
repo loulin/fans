@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 
 import { Layout } from '../Layout';
@@ -57,8 +57,8 @@ describe('Layout component', () => {
       </Layout>,
     );
 
-    expect(screen.getByText('Dashboard')).toBeInTheDocument();
-    expect(screen.getByText('Discover')).toBeInTheDocument();
+    expect(screen.getByText('仪表板')).toBeInTheDocument();
+    expect(screen.getByText('发现')).toBeInTheDocument();
     expect(screen.getByText('内容区域')).toBeInTheDocument();
   });
 
@@ -72,6 +72,49 @@ describe('Layout component', () => {
 
     expect(screen.getByText('首页')).toBeInTheDocument();
     expect(screen.getByText('我的')).toBeInTheDocument();
+  });
+
+  it('falls back to provided roles when user roles are empty', () => {
+    useUser.mockReturnValue({
+      user: null,
+      roles: [],
+      logout: jest.fn(),
+      loading: false,
+      error: null,
+      sessionNotice: false,
+      acknowledgeSessionNotice: jest.fn(),
+    });
+
+    render(
+      <Layout roles={['fan']}>
+        <div />
+      </Layout>,
+    );
+
+    expect(screen.getByText('发现')).toBeInTheDocument();
+    expect(screen.queryByText('仪表板')).not.toBeInTheDocument();
+  });
+
+  it('defaults to visitor experience when no roles supplied', () => {
+    useUser.mockReturnValue({
+      user: null,
+      roles: [],
+      logout: jest.fn(),
+      loading: false,
+      error: null,
+      sessionNotice: false,
+      acknowledgeSessionNotice: jest.fn(),
+    });
+
+    render(
+      <Layout roles={[]}>
+        <div />
+      </Layout>,
+    );
+
+    expect(screen.getByText('访客模式')).toBeInTheDocument();
+    expect(screen.getByText('仪表板')).toBeInTheDocument();
+    expect(screen.getByText('发现')).toBeInTheDocument();
   });
 
   it('shows session notice banner and allows acknowledgement', () => {
@@ -117,5 +160,43 @@ describe('Layout component', () => {
 
     fireEvent.click(screen.getByText('安全退出'));
     expect(logout).toHaveBeenCalled();
+  });
+
+  it('toggles tablet drawer using the hamburger button', async () => {
+    mockMedia({ desktop: false, drawer: true });
+
+    render(
+      <Layout>
+        <div />
+      </Layout>,
+    );
+
+    const toggle = screen.getByLabelText('折叠或展开侧边导航');
+    expect(screen.getByLabelText('收起导航')).toBeInTheDocument();
+
+    fireEvent.click(toggle);
+    await waitFor(() => {
+      expect(screen.queryByLabelText('收起导航')).not.toBeInTheDocument();
+    });
+
+    fireEvent.click(toggle);
+    await waitFor(() => {
+      expect(screen.getByLabelText('收起导航')).toBeInTheDocument();
+    });
+  });
+
+  it('opens mobile navigation drawer when tablet drawer is unavailable', async () => {
+    mockMedia({ desktop: false, drawer: false });
+
+    render(
+      <Layout>
+        <div />
+      </Layout>,
+    );
+
+    fireEvent.click(screen.getByLabelText('打开导航菜单'));
+    await waitFor(() => {
+      expect(screen.getByLabelText('关闭导航菜单')).toBeInTheDocument();
+    });
   });
 });

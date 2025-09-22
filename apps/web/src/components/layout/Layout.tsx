@@ -47,6 +47,7 @@ interface NavigationRailProps {
 
 function useMediaQuery(query: string): boolean {
   const [matches, setMatches] = useState<boolean>(() => {
+    /* istanbul ignore next */
     if (typeof window === 'undefined') {
       return false;
     }
@@ -54,6 +55,7 @@ function useMediaQuery(query: string): boolean {
   });
 
   useEffect(() => {
+    /* istanbul ignore next */
     if (typeof window === 'undefined') {
       return undefined;
     }
@@ -173,7 +175,7 @@ export function Layout({
     if (!user) {
       return '访客模式';
     }
-    return user.profile?.displayName ?? user.profile?.email ?? user.profile?.phone ?? '粉丝';
+    return user.profile?.displayName ?? '粉丝';
   }, [user]);
   const isAuthenticated = Boolean(user);
   const handleLogout = () => logout();

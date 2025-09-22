@@ -27,7 +27,7 @@ export interface LayoutNavigationItem {
 const BASE_NAVIGATION_ITEMS: LayoutNavigationItem[] = [
   {
     id: 'dashboard',
-    label: 'Dashboard',
+    label: '仪表板',
     href: '/dashboard',
     icon: Squares2X2Icon,
     roles: ['creator'],
@@ -35,7 +35,7 @@ const BASE_NAVIGATION_ITEMS: LayoutNavigationItem[] = [
   },
   {
     id: 'projects',
-    label: 'Projects',
+    label: '项目',
     href: '/projects',
     icon: Bars3BottomLeftIcon,
     roles: ['creator'],
@@ -43,7 +43,7 @@ const BASE_NAVIGATION_ITEMS: LayoutNavigationItem[] = [
   },
   {
     id: 'orders-creator',
-    label: 'Orders',
+    label: '订单',
     href: '/orders',
     icon: InboxStackIcon,
     roles: ['creator'],
@@ -51,7 +51,7 @@ const BASE_NAVIGATION_ITEMS: LayoutNavigationItem[] = [
   },
   {
     id: 'analytics',
-    label: 'Analytics',
+    label: '数据分析',
     href: '/analytics',
     icon: ChartBarIcon,
     roles: ['creator'],
@@ -59,7 +59,7 @@ const BASE_NAVIGATION_ITEMS: LayoutNavigationItem[] = [
   },
   {
     id: 'profile',
-    label: 'Profile',
+    label: '个人资料',
     href: '/profile',
     icon: UserCircleIcon,
     roles: ['creator', 'fan'],
@@ -67,7 +67,7 @@ const BASE_NAVIGATION_ITEMS: LayoutNavigationItem[] = [
   },
   {
     id: 'discover',
-    label: 'Discover',
+    label: '发现',
     href: '/discover',
     icon: HomeModernIcon,
     roles: ['fan'],
@@ -75,7 +75,7 @@ const BASE_NAVIGATION_ITEMS: LayoutNavigationItem[] = [
   },
   {
     id: 'favorites',
-    label: 'Favorites',
+    label: '我的关注',
     href: '/favorites',
     icon: HeartIcon,
     roles: ['fan'],
@@ -83,7 +83,7 @@ const BASE_NAVIGATION_ITEMS: LayoutNavigationItem[] = [
   },
   {
     id: 'orders-fan',
-    label: 'My Orders',
+    label: '我的订单',
     href: '/orders/fan',
     icon: InboxStackIcon,
     roles: ['fan'],

@@ -285,7 +285,9 @@ function LoginPageContent() {
                 <div className='space-y-4'>
                   <div className='grid gap-2'>
                     <div className='flex items-center gap-2 text-sm font-medium text-secondary-700'>
-                      <EmailIcon className='h-4 w-4 text-secondary-400' aria-hidden='true' />
+                      <div className='h-4 w-4 text-secondary-400' aria-hidden='true'>
+                        <EmailIcon />
+                      </div>
                       <span>邮箱</span>
                     </div>
                     <Input

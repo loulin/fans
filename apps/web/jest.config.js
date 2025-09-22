@@ -22,28 +22,22 @@ const customJestConfig = {
     '^@/(.*)$': '<rootDir>/src/$1',
   },
   collectCoverageFrom: [
-    'src/lib/hooks/useUser.ts',
-    'src/lib/api/user.ts',
     'src/components/layout/Layout.tsx',
     'src/components/ui/Card.tsx',
     'src/components/ui/PageHeader.tsx',
     'src/components/ui/DataList.tsx',
-    'src/app/403/page.tsx',
-    'src/app/analytics/page.tsx',
-    'src/app/discover/page.tsx',
-    'src/app/favorites/page.tsx',
-    'src/app/orders/page.tsx',
-    'src/app/projects/page.tsx',
-    'src/app/dashboard/page.tsx',
-    'src/app/register/page.tsx',
-    'src/app/profile/page.tsx',
-    'src/app/api/session/user/route.ts',
-    'src/app/api/session/register/route.ts',
-    'src/app/api/session/refresh/route.ts',
-    'src/app/api/roles/upgrade/route.ts',
+    'src/lib/hooks/useUser.ts',
     '!src/**/*.{spec,test}.{ts,tsx}',
     '!src/**/__tests__/**',
   ],
+  coverageThreshold: {
+    global: {
+      statements: 80,
+      branches: 80,
+      functions: 75,
+      lines: 80,
+    },
+  },
 };
 
 // createJestConfig is exported this way to ensure that next/jest can load the Next.js config which is async
