@@ -2,6 +2,15 @@ import type { UserInfoDto, ApiError } from '@fans/api-client';
 
 import { notifyForbiddenAccess, notifySessionRotated } from '../session-events';
 
+export type UserWithRoles = UserInfoDto & { roles?: string[] };
+
+export type CurrentUserResult = {
+  user: UserWithRoles | null;
+  error: ApiError | null;
+  sessionRotated: boolean;
+  status?: number;
+};
+
 const parseJsonSafely = async (response: Response): Promise<unknown> => {
   try {
     return await response.json();
@@ -21,12 +30,7 @@ const buildNetworkError = (message: string, details?: ApiError['details']): ApiE
  * 通过读取当前的JWT token来获取用户ID，并构造基本的用户信息
  * 由于后端目前没有专门的 /me 端点，我们先使用JWT中的信息
  */
-export async function getCurrentUser(): Promise<{
-  user: UserInfoDto | null;
-  error: ApiError | null;
-  sessionRotated: boolean;
-  status?: number;
-}> {
+export async function getCurrentUser(): Promise<CurrentUserResult> {
   try {
     let sessionRotated = false;
     // 首先尝试刷新会话以确保token是有效的
@@ -108,13 +112,13 @@ export async function getCurrentUser(): Promise<{
         roles?: string[];
       };
 
-      const user: UserInfoDto = {
+      const user: UserWithRoles = {
         id: source.id,
         status: (source.status as UserInfoDto['status']) ?? 'active',
         createdAt: source.createdAt ?? new Date().toISOString(),
         updatedAt: source.updatedAt ?? new Date().toISOString(),
         profile: source.profile,
-        roles: source.roles,
+        roles: Array.isArray(source.roles) ? source.roles : [],
       };
 
       return {

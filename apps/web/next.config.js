@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // 在 Next.js dev (React StrictMode) 下运行时，React 会「mount → unmount → 再 mount」组件来侦测副作用，因此这个 effect 会执行两次，每次都会触发 getCurrentUser()，于是会看到两个 /api/session/refresh 和两个 /api/session/user 请求。可以设置为false关闭
+  // reactStrictMode: false,
   // 转译工作空间内的本地包，确保可直接引用源码（无需预构建）
   transpilePackages: ['@fans/api-client'],
   // 图片优化

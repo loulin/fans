@@ -90,6 +90,8 @@ describe('validation schemas', () => {
         password: 'Password123!',
         confirmPassword: 'Password123!',
         displayName: 'Test User',
+        role: 'fan',
+        agreeToTerms: true,
       };
 
       const result = registerSchema.safeParse(validData);
@@ -102,6 +104,8 @@ describe('validation schemas', () => {
         password: 'password123!',
         confirmPassword: 'password123!',
         displayName: 'Test User',
+        role: 'fan',
+        agreeToTerms: true,
       };
 
       const result = registerSchema.safeParse(invalidData);
@@ -119,6 +123,8 @@ describe('validation schemas', () => {
         password: 'PASSWORD123!',
         confirmPassword: 'PASSWORD123!',
         displayName: 'Test User',
+        role: 'fan',
+        agreeToTerms: true,
       };
 
       const result = registerSchema.safeParse(invalidData);
@@ -136,6 +142,8 @@ describe('validation schemas', () => {
         password: 'PasswordABC!',
         confirmPassword: 'PasswordABC!',
         displayName: 'Test User',
+        role: 'fan',
+        agreeToTerms: true,
       };
 
       const result = registerSchema.safeParse(invalidData);
@@ -153,6 +161,8 @@ describe('validation schemas', () => {
         password: 'Password123!',
         confirmPassword: 'Different123!',
         displayName: 'Test User',
+        role: 'fan',
+        agreeToTerms: true,
       };
 
       const result = registerSchema.safeParse(invalidData);
@@ -171,6 +181,8 @@ describe('validation schemas', () => {
         password: 'Password123!',
         confirmPassword: 'Password123!',
         displayName: '  Test User  ',
+        role: 'fan',
+        agreeToTerms: true,
       };
 
       const result = registerSchema.safeParse(data);
@@ -186,6 +198,8 @@ describe('validation schemas', () => {
         password: 'Password123!',
         confirmPassword: 'Password123!',
         displayName: '',
+        role: 'fan',
+        agreeToTerms: true,
       };
 
       const result = registerSchema.safeParse(invalidData);
@@ -201,6 +215,8 @@ describe('validation schemas', () => {
         password: 'Password123!',
         confirmPassword: 'Password123!',
         displayName: 'a'.repeat(51),
+        role: 'fan',
+        agreeToTerms: true,
       };
 
       const result = registerSchema.safeParse(invalidData);

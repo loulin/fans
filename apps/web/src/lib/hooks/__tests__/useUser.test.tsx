@@ -1,6 +1,7 @@
 // Jest globals are available in test environment
 import { renderHook, act, waitFor } from '@testing-library/react';
-import type { UserInfoDto, ApiError } from '@fans/api-client';
+import type { ApiError } from '@fans/api-client';
+import type { UserWithRoles } from '../../api/user';
 import { useUser } from '../useUser';
 
 // Import the mocked functions
@@ -46,7 +47,7 @@ describe('useUser hook', () => {
     });
   });
 
-  const mockUser: UserInfoDto = {
+  const mockUser: UserWithRoles = {
     id: 123,
     profile: {
       displayName: 'Test User',
@@ -231,7 +232,7 @@ describe('useUser hook', () => {
     });
 
     // Setup refresh response
-    const updatedUser: UserInfoDto = {
+    const updatedUser: UserWithRoles = {
       ...mockUser,
       profile: {
         ...mockUser.profile!,
@@ -258,7 +259,7 @@ describe('useUser hook', () => {
     mockGetCurrentUser.mockImplementation(
       () =>
         new Promise((resolve) => {
-          setTimeout(() => resolve({ user: mockUser, error: null }), 100);
+          setTimeout(() => resolve({ user: mockUser, error: null, sessionRotated: false }), 100);
         }),
     );
 
@@ -274,7 +275,7 @@ describe('useUser hook', () => {
     mockGetCurrentUser.mockImplementation(
       () =>
         new Promise((resolve) => {
-          setTimeout(() => resolve({ user: mockUser, error: null }), 50);
+          setTimeout(() => resolve({ user: mockUser, error: null, sessionRotated: false }), 50);
         }),
     );
 
@@ -365,7 +366,7 @@ describe('useUser hook', () => {
       expect(result.current.loading).toBe(false);
     });
 
-    const updatedUser: UserInfoDto = { ...mockUser, roles: ['creator', 'fan'] };
+    const updatedUser: UserWithRoles = { ...mockUser, roles: ['creator', 'fan'] };
     mockGetCurrentUser.mockResolvedValueOnce({
       user: updatedUser,
       error: null,

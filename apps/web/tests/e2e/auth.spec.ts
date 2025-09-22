@@ -1,8 +1,9 @@
 import { test, expect, Page } from '@playwright/test';
 
 const SUCCESS_USER = {
-  userId: 101,
+  id: 101,
   displayName: '用户 101',
+  roles: ['fan'] as const,
 };
 
 async function mockSessionSuccess(page: Page) {
@@ -19,8 +20,10 @@ async function mockSessionSuccess(page: Page) {
       status: 200,
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
-        userId: SUCCESS_USER.userId,
-        displayName: SUCCESS_USER.displayName,
+        id: SUCCESS_USER.id,
+        status: 'active',
+        profile: { displayName: SUCCESS_USER.displayName },
+        roles: SUCCESS_USER.roles,
       }),
     });
   });
@@ -47,8 +50,8 @@ test.describe('Web 登录体验', () => {
 
     await page.waitForLoadState('networkidle');
     await expect(page).toHaveURL(/\/dashboard$/);
-    await expect(page.getByRole('heading', { name: '仪表板' })).toBeVisible();
-    await expect(page.getByText(`欢迎，${SUCCESS_USER.displayName}`)).toBeVisible();
+    await expect(page.getByRole('heading', { name: '个人控制中心' })).toBeVisible();
+    await expect(page.getByText(new RegExp(`欢迎，\\s*${SUCCESS_USER.displayName}`))).toBeVisible();
   });
 
   test('邮箱或密码错误时展示提示', async ({ page }) => {

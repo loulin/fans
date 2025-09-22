@@ -41,6 +41,8 @@ export const registerSchema = z
       ),
     confirmPassword: z.string().min(1, '请确认密码'),
     displayName: z.string().min(1, '显示名称不能为空').max(50, '显示名称不能超过50个字符').trim(),
+    role: z.enum(['fan', 'creator']),
+    agreeToTerms: z.boolean().refine((val) => val, { message: '请阅读并同意相关协议' }),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: '密码不匹配',

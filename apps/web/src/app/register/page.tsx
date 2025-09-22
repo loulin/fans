@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, type SubmitHandler } from 'react-hook-form';
 
 import ErrorMessage from '@/components/ErrorMessage';
 import Input from '@/components/Input';
@@ -136,7 +136,7 @@ export default function RegisterPage() {
     };
   }, [successData]);
 
-  const onSubmit = async (data: RegisterFormData) => {
+  const onSubmit: SubmitHandler<RegisterFormData> = async (data) => {
     setLoading(true);
     setApiError(null);
 
@@ -192,6 +192,7 @@ export default function RegisterPage() {
         </div>
 
         <form className='space-y-6' onSubmit={handleSubmit(onSubmit)}>
+          <input type='hidden' {...register('role')} />
           <div className='space-y-4'>
             <Input
               label='邮箱'

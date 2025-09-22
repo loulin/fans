@@ -3,7 +3,7 @@
 import type { UserInfoDto, ApiError } from '@fans/api-client';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 
-import { getCurrentUser, logoutUser } from '../api/user';
+import { getCurrentUser, logoutUser, UserWithRoles } from '../api/user';
 import { subscribeSessionEvents } from '../session-events';
 
 interface UseUserResult {
@@ -25,7 +25,7 @@ const createUnknownError = (message: string): ApiError => ({
 });
 
 export function useUser(): UseUserResult {
-  const [user, setUser] = useState<UserInfoDto | null>(null);
+  const [user, setUser] = useState<UserWithRoles | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<ApiError | null>(null);
   const [sessionNotice, setSessionNotice] = useState(false);
