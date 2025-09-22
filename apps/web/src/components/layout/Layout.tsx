@@ -46,15 +46,11 @@ interface NavigationRailProps {
 }
 
 function useMediaQuery(query: string): boolean {
-  const [matches, setMatches] = useState<boolean>(() => {
-    /* istanbul ignore next */
-    if (typeof window === 'undefined') {
-      return false;
-    }
-    return window.matchMedia(query).matches;
-  });
+  const [matches, setMatches] = useState<boolean>(false);
+  const [hasMounted, setHasMounted] = useState(false);
 
   useEffect(() => {
+    setHasMounted(true);
     /* istanbul ignore next */
     if (typeof window === 'undefined') {
       return undefined;
@@ -63,14 +59,15 @@ function useMediaQuery(query: string): boolean {
     const mediaList = window.matchMedia(query);
     const listener = (event: MediaQueryListEvent) => setMatches(event.matches);
 
-    // Sync in case the query changed between server render and hydration.
+    // Set initial value
     setMatches(mediaList.matches);
 
     mediaList.addEventListener('change', listener);
     return () => mediaList.removeEventListener('change', listener);
   }, [query]);
 
-  return matches;
+  // Return false during SSR and initial render to prevent hydration mismatch
+  return hasMounted ? matches : false;
 }
 
 function NavigationRail({ items, currentPath, onNavigate, variant }: NavigationRailProps) {
@@ -159,11 +156,15 @@ export function Layout({
     if (filteredUserRoles.length > 0) {
       return filteredUserRoles;
     }
+    // 如果尚在加载或接口返回无角色时，使用默认菜单兜底
+    if (loading) {
+      return DEFAULT_ROLES;
+    }
     if (roles.length > 0) {
       return roles;
     }
     return DEFAULT_ROLES;
-  }, [resolvedRoles, roles]);
+  }, [resolvedRoles, roles, loading]);
 
   const sidebarItems = useMemo(
     () => getNavigationItems(effectiveRoles, 'sidebar'),

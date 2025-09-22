@@ -19,6 +19,7 @@ import {
   extractValidationErrors,
   API_ERROR_CODES,
 } from '@/lib/error-mapping';
+import { notifySessionRotated } from '@/lib/session-events';
 import { loginSchema, type LoginFormData } from '@/lib/validation';
 
 const MAX_LOGIN_RETRY = 3;
@@ -132,6 +133,7 @@ function LoginPageContent() {
         }
 
         setPositiveMessage('登录成功，正在跳转...');
+        notifySessionRotated();
         router.push(next);
       } catch (err: any) {
         setPositiveMessage(null);
