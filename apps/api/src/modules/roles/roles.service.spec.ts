@@ -3,7 +3,10 @@ import { EntityManager } from '@mikro-orm/core';
 
 import { RolesService } from './roles.service';
 import { UsersService } from '../users/users.service';
-import { CreatorApplication } from '../users/entities/creator-application.entity';
+import {
+  CreatorApplication,
+  type CreatorApplicationStatus,
+} from '../users/entities/creator-application.entity';
 import { User } from '../users/entities/user.entity';
 
 const mockUser = {
@@ -15,6 +18,7 @@ const mockUser = {
 function createEntityManagerMock() {
   return {
     findOne: jest.fn(),
+    find: jest.fn(),
     create: jest.fn((entity, data) => ({
       ...data,
       id: 1,
@@ -158,6 +162,44 @@ describe('RolesService', () => {
       await expect(service.reviewUpgrade(999, 1, { status: 'approved' })).rejects.toThrow(
         NotFoundException,
       );
+    });
+  });
+
+  describe('listApplications', () => {
+    it('returns applications filtered by status when provided', async () => {
+      const pending = [
+        {
+          id: 1,
+          status: 'submitted',
+          user: mockUser,
+          reviewer: null,
+        },
+      ] as unknown as CreatorApplication[];
+
+      (em.find as jest.MockedFunction<any>).mockResolvedValue(pending);
+
+      const result = await service.listApplications('submitted' as CreatorApplicationStatus);
+
+      expect(em.find).toHaveBeenCalledWith(
+        CreatorApplication,
+        { status: 'submitted' },
+        { populate: ['user', 'reviewer'] },
+      );
+      expect(result).toEqual(pending);
+    });
+
+    it('returns all applications when status not provided', async () => {
+      const list = [{ id: 2, status: 'approved' }] as unknown as CreatorApplication[];
+      (em.find as jest.MockedFunction<any>).mockResolvedValue(list);
+
+      const result = await service.listApplications();
+
+      expect(em.find).toHaveBeenCalledWith(
+        CreatorApplication,
+        {},
+        { populate: ['user', 'reviewer'] },
+      );
+      expect(result).toEqual(list);
     });
   });
 });

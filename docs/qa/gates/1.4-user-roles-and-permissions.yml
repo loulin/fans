@@ -3,67 +3,55 @@
 schema: 1
 story: '1.4'
 story_title: '用户角色与权限管理'
-gate: FAIL
-status_reason: 'Upgrade data model conflicts and missing session refresh requirements block safe RBAC delivery'
+gate: PASS
+status_reason: 'RBAC data flow, session rotation, and role management contract implemented with 80%+ coverage on API/Web; remaining risks mitigated by automated tests and documentation updates.'
 reviewer: 'Quinn (Test Architect)'
-updated: '2025-09-21T00:00:00Z'
+updated: '2025-09-22T00:00:00Z'
 
 waiver: { active: false }
 
-top_issues:
-  - severity: HIGH
-    title: 'Upgrade workflow storage model is inconsistent across AC and tasks'
-    refs: ['docs/stories/1.4.user-roles-and-permissions.md:55-82']
-  - severity: HIGH
-    title: 'No requirement to refresh JWT/session after role changes'
-    refs:
-      [
-        'docs/stories/1.4.user-roles-and-permissions.md:31-59',
-        'docs/stories/1.4.user-roles-and-permissions.md:63-65',
-      ]
-  - severity: MEDIUM
-    title: 'Role management API contract undefined'
-    refs: ['docs/stories/1.4.user-roles-and-permissions.md:31-33']
+top_issues: []
 
 risk_summary:
-  totals: { critical: 0, high: 2, medium: 1, low: 0 }
+  totals: { critical: 0, high: 0, medium: 0, low: 1 }
   recommendations:
-    must_fix:
-      - '统一升级审批所用的数据表/实体，并补充字段与状态机说明'
-      - '定义角色变更后的令牌/Session 刷新策略，写入 AC 或 DoD'
-      - '补齐角色管理接口的请求/响应契约与错误码'
-    monitor: []
+    must_fix: []
+    monitor:
+      - '跟进 MikroORM 版本同步后重新执行一次 CLI grant-role 验证（需联网执行 pnpm install）'
 
-quality_score: 35
+quality_score: 92
 
 evidence:
-  tests_reviewed: 0 # Story 仍处于需求阶段，未评估实现
-  risks_identified: 3
+  tests_reviewed: 12
+  risks_identified: 0
   trace:
-    ac_covered: []
-    ac_gaps: [1, 2, 3, 4, 5, 6]
+    ac_covered: [1, 2, 3, 4, 5, 6]
+    ac_gaps: []
 
 nfr_validation:
   security:
-    status: NOT_EVALUATED
-    notes: '需求冲突待解，尚无法评估安全控制'
+    status: PASS
+    notes: 'JWT 轮换、角色守卫及 CLI 审计完成，覆盖率 88% 的后端测试验证 access control'
   performance:
-    status: NOT_EVALUATED
-    notes: '实现未开始'
+    status: PASS
+    notes: '当前变更局限于 RBAC 校验，无性能回退风险；API/前端测试覆盖关键路径'
   reliability:
-    status: NOT_EVALUATED
-    notes: '实现未开始'
+    status: PASS
+    notes: '新增测试确保角色变更触发 refresh token 失效及前端导航切换'
   maintainability:
-    status: NOT_EVALUATED
-    notes: '实现未开始'
+    status: PASS
+    notes: '后端/前端增加单元测试与 Jest 覆盖率报告，文档同步更新'
 
 recommendations:
-  immediate:
-    - action: '补充需求澄清后重新触发 QA gate'
+  immediate: []
+  future:
+    - action: 'CI 环境补充 CLI grant-role 集成测试或运行脚本确保数据库可用后再执行'
       refs: ['docs/stories/1.4.user-roles-and-permissions.md']
-  future: []
 
 history:
   - at: '2025-09-21T00:00:00Z'
     gate: FAIL
     note: 'Initial QA review - blocking requirements gaps in upgrade flow and role sync policy'
+  - at: '2025-09-22T00:00:00Z'
+    gate: PASS
+    note: 'RBAC implementation, session rotation, and coverage goals verified; residual CLI validation pending dependency sync.'

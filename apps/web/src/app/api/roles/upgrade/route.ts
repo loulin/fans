@@ -45,6 +45,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
     const data = await response.json().catch(() => null);
 
+    const rotated = response.headers.get('x-session-rotated');
+
     if (!response.ok) {
       const code =
         typeof data === 'object' && data && 'code' in data
@@ -54,7 +56,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         typeof data === 'object' && data && 'message' in data
           ? String((data as { message: unknown }).message)
           : '升级申请失败';
-      return NextResponse.json(
+      const nextResponse = NextResponse.json(
         {
           code,
           message,
@@ -62,9 +64,17 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         },
         { status: response.status },
       );
+      if (rotated) {
+        nextResponse.headers.set('x-session-rotated', rotated);
+      }
+      return nextResponse;
     }
 
-    return NextResponse.json(data, { status: response.status });
+    const nextResponse = NextResponse.json(data, { status: response.status });
+    if (rotated) {
+      nextResponse.headers.set('x-session-rotated', rotated);
+    }
+    return nextResponse;
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : '提交创作者申请失败';
     return NextResponse.json({ code: 'UPGRADE_FAILED', message }, { status: 500 });

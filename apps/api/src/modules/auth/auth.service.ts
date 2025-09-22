@@ -204,7 +204,7 @@ export class AuthService {
       return b64 === Buffer.from(credential).toString('base64');
     }
     try {
-      return await argon2.verify(secretHash, credential, { type: argon2.argon2id });
+      return await argon2.verify(secretHash, credential);
     } catch {
       return false;
     }
