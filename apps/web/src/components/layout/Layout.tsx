@@ -1,6 +1,8 @@
 'use client';
 
-import { Fragment, type ReactNode, useEffect, useMemo, useState } from 'react';
+import {
+  Fragment, type ReactNode, useEffect, useMemo, useState,
+} from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Dialog, Transition } from '@headlessui/react';
@@ -70,7 +72,9 @@ function useMediaQuery(query: string): boolean {
   return hasMounted ? matches : false;
 }
 
-function NavigationRail({ items, currentPath, onNavigate, variant }: NavigationRailProps) {
+function NavigationRail({
+  items, currentPath, onNavigate, variant,
+}: NavigationRailProps) {
   return (
     <nav
       aria-label={variant === 'sidebar' ? '主导航' : '底部导航'}

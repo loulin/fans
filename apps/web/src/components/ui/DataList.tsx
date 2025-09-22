@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import clsx from 'clsx';
 
-import { Card, CardActions, CardContent, CardDescription, CardHeader, CardTitle } from './Card';
+import {
+  Card, CardActions, CardContent, CardDescription, CardHeader, CardTitle,
+} from './Card';
 
 export type DataListStatus = 'draft' | 'live' | 'success' | 'failed';
 export type DataListCTA = 'view' | 'promote' | 'manage' | 'support';

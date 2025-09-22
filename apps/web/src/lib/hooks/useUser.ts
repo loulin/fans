@@ -1,7 +1,9 @@
 'use client';
 
 import type { ApiError, UserInfoDto } from '@fans/api-client';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  useCallback, useEffect, useMemo, useState,
+} from 'react';
 
 import { getCurrentUser, logoutUser, UserWithRoles } from '../api/user';
 import { subscribeSessionEvents } from '../session-events';

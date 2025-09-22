@@ -9,7 +9,9 @@ import { LoadingCard } from '@/components/ui/LoadingSpinner';
 import { useUser } from '@/lib/hooks/useUser';
 
 export default function SupportPage() {
-  const { user, hasRole, loading, error } = useUser();
+  const {
+    user, hasRole, loading, error,
+  } = useUser();
   const router = useRouter();
 
   useEffect(() => {

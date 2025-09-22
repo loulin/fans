@@ -10,7 +10,9 @@ import { LoadingCard } from '@/components/ui/LoadingSpinner';
 import { useUser } from '@/lib/hooks/useUser';
 
 export default function AnalyticsPage() {
-  const { user, hasRole, loading, error } = useUser();
+  const {
+    user, hasRole, loading, error,
+  } = useUser();
   const router = useRouter();
 
   useEffect(() => {

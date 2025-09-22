@@ -142,7 +142,9 @@ function CreatorUpgradeCallout({
 }
 
 export default function DashboardPage() {
-  const { user, loading, error, refresh, roles, hasRole } = useUser();
+  const {
+    user, loading, error, refresh, roles, hasRole,
+  } = useUser();
 
   if (error?.code === 'UNAUTHORIZED') {
     return (

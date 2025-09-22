@@ -1,4 +1,6 @@
-import { Entity, PrimaryKey, ManyToOne, Property, Index } from '@mikro-orm/core';
+import {
+  Entity, PrimaryKey, ManyToOne, Property, Index,
+} from '@mikro-orm/core';
 import { User } from './user.entity';
 
 @Entity({ tableName: 'audit_logs' })

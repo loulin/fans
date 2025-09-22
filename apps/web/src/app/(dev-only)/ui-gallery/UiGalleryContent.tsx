@@ -3,7 +3,9 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
+import {
+  Card, CardContent, CardDescription, CardHeader, CardTitle,
+} from '@/components/ui/Card';
 import { DataList, type DataListSortKey, type DataListViewMode } from '@/components/ui/DataList';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { mockProjectSummaries } from '@/data/mock-projects';
@@ -24,7 +26,7 @@ export default function UiGalleryContent() {
         description='预览本故事交付的移动端优先基础组件，快速验证样式、状态与 API 行为。'
         backHref='/'
         backLabel='返回首页'
-        actions={
+        actions={(
           <Link
             href='https://nextjs.org/docs'
             target='_blank'
@@ -32,7 +34,7 @@ export default function UiGalleryContent() {
           >
             Next.js 文档
           </Link>
-        }
+        )}
       />
 
       <section className='grid gap-6 lg:grid-cols-2'>
@@ -102,7 +104,7 @@ export default function UiGalleryContent() {
               title='示例页面标题'
               description='通过 PageHeader 统一处理返回导航、描述信息与操作按钮。'
               backHref='/dashboard'
-              actions={
+              actions={(
                 <div className='flex items-center gap-2'>
                   <Link
                     href='/support'
@@ -117,7 +119,7 @@ export default function UiGalleryContent() {
                     新建项目
                   </button>
                 </div>
-              }
+              )}
               status={{ tone: 'info', message: '这是一个信息态提示，提供操作或说明。' }}
             />
           </CardContent>

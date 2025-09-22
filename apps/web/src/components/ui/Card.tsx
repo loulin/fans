@@ -44,7 +44,9 @@ const loadingSkeleton = (
 
 export const Card = forwardRef<HTMLDivElement, CardProps>(
   (
-    { variant = 'default', size = 'md', loading = false, emptyState, className, children, ...rest },
+    {
+      variant = 'default', size = 'md', loading = false, emptyState, className, children, ...rest
+    },
     ref,
   ) => {
     const shouldRenderEmpty =

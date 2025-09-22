@@ -170,8 +170,7 @@ export class AuthService {
     // create identity
     let secretHash: string | undefined;
     if (provider === 'password') {
-      if (!credential)
-        throw new BadRequestException({ code: 'MISSING_PASSWORD', message: 'Missing password' });
+      if (!credential) throw new BadRequestException({ code: 'MISSING_PASSWORD', message: 'Missing password' });
       secretHash = await argon2.hash(credential, { type: argon2.argon2id });
     }
 
@@ -342,8 +341,7 @@ export class AuthService {
 
     let secretHash: string | undefined;
     if (provider === 'password') {
-      if (!credential)
-        throw new BadRequestException({ code: 'MISSING_PASSWORD', message: 'Missing password' });
+      if (!credential) throw new BadRequestException({ code: 'MISSING_PASSWORD', message: 'Missing password' });
       secretHash = await argon2.hash(credential, { type: argon2.argon2id });
     }
 

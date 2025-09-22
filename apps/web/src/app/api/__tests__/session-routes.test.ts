@@ -57,7 +57,9 @@ jest.mock('@/lib/api/error-helpers', () => ({
   parseApiErrorBody: (body: any) => body,
 }));
 
-const { getAccessTokenFromCookie, getRefreshTokenFromCookie, setTokenCookies, clearTokenCookies } =
+const {
+  getAccessTokenFromCookie, getRefreshTokenFromCookie, setTokenCookies, clearTokenCookies,
+} =
   jest.requireMock('@/lib/auth/cookies');
 const { authControllerRegister, authControllerRefresh } = jest.requireMock('@/lib/api-client');
 

@@ -1,5 +1,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsString, IsOptional, MaxLength, IsObject, ValidateNested } from 'class-validator';
+import {
+  IsString, IsOptional, MaxLength, IsObject, ValidateNested,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 
 class CreateUserProfileDto {

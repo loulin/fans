@@ -3,14 +3,18 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useCallback, useMemo, useState } from 'react';
+import {
+  Suspense, useCallback, useMemo, useState,
+} from 'react';
 import { useForm } from 'react-hook-form';
 
 import CountdownTimer from '@/components/CountdownTimer';
 import Input, { EmailIcon } from '@/components/Input';
 import LoadingButton, { LoginIcon } from '@/components/LoadingButton';
 import PasswordInput from '@/components/PasswordInput';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
+import {
+  Card, CardContent, CardDescription, CardHeader, CardTitle,
+} from '@/components/ui/Card';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { PageHeader, type PageHeaderStatus } from '@/components/ui/PageHeader';
 import {
@@ -188,7 +192,7 @@ function LoginPageContent() {
                 variant='warning'
                 size='sm'
                 formatLabel={(seconds) =>
-                  seconds > 0 ? `请等待 ${seconds} 秒后重试` : '可以重试了'
+                  (seconds > 0 ? `请等待 ${seconds} 秒后重试` : '可以重试了')
                 }
               />
             )}
@@ -253,7 +257,7 @@ function LoginPageContent() {
           description='登录粉丝创作者服务平台，继续创作与支持的旅程。'
           backHref='/'
           backLabel='返回首页'
-          actions={
+          actions={(
             <div className='flex items-center gap-2'>
               <Link
                 href='/'
@@ -268,7 +272,7 @@ function LoginPageContent() {
                 立即注册
               </Link>
             </div>
-          }
+          )}
           status={statusBanner ?? undefined}
         />
 

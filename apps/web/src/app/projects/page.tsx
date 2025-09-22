@@ -5,7 +5,9 @@ import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
+import {
+  Card, CardContent, CardDescription, CardHeader, CardTitle,
+} from '@/components/ui/Card';
 import { DataList } from '@/components/ui/DataList';
 import { ErrorCard } from '@/components/ui/ErrorCard';
 import { LoadingCard } from '@/components/ui/LoadingSpinner';
@@ -13,7 +15,9 @@ import { mockProjectSummaries } from '@/data/mock-projects';
 import { useUser } from '@/lib/hooks/useUser';
 
 export default function ProjectsPage() {
-  const { user, hasRole, loading, error } = useUser();
+  const {
+    user, hasRole, loading, error,
+  } = useUser();
   const router = useRouter();
 
   useEffect(() => {

@@ -88,10 +88,10 @@ interface ErrorMessageProps {
   onDismiss?: () => void;
   retryButton?:
     | {
-        label?: string;
-        onRetry: () => void;
-        loading?: boolean;
-      }
+      label?: string;
+      onRetry: () => void;
+      loading?: boolean;
+    }
     | undefined;
   details?: string;
   children?: ReactNode;

@@ -1,5 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+import {
+  IsIn, IsOptional, IsString, MaxLength,
+} from 'class-validator';
 
 export class RoleUpgradeReviewDto {
   @ApiProperty({ description: '审批结果', enum: ['approved', 'rejected'] })

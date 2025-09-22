@@ -1,4 +1,6 @@
-import { Entity, PrimaryKey, Property, Index } from '@mikro-orm/core';
+import {
+  Entity, PrimaryKey, Property, Index,
+} from '@mikro-orm/core';
 
 export interface UserProfile {
   displayName?: string;

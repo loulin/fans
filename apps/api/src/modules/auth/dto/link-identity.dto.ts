@@ -1,5 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsIn, IsString, MaxLength, MinLength } from 'class-validator';
+import {
+  IsIn, IsString, MaxLength, MinLength,
+} from 'class-validator';
 
 export class LinkIdentityDto {
   @ApiProperty({ enum: ['password', 'phone', 'email', 'wechat'] })

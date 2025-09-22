@@ -1,5 +1,7 @@
 import { ApiPropertyOptional, PartialType } from '@nestjs/swagger';
-import { IsOptional, IsEnum, IsString, MaxLength, IsObject, ValidateNested } from 'class-validator';
+import {
+  IsOptional, IsEnum, IsString, MaxLength, IsObject, ValidateNested,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { CreateUserDto } from './create-user.dto';
 

@@ -1,7 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import React from 'react';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../Card';
+import {
+  Card, CardContent, CardDescription, CardHeader, CardTitle,
+} from '../Card';
 
 describe('Card component', () => {
   it('renders header and content slots', () => {

@@ -1,4 +1,6 @@
-import { Entity, PrimaryKey, Property, ManyToOne, Unique, Index } from '@mikro-orm/core';
+import {
+  Entity, PrimaryKey, Property, ManyToOne, Unique, Index,
+} from '@mikro-orm/core';
 import { User } from './user.entity';
 
 // provider: 'password' | 'phone' | 'email' | 'wechat' | 'qq'
